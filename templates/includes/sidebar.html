@@ -12,10 +12,16 @@
         </div>
     </div>
     
-    <!-- Mobile Hamburger Toggle Button -->
-    <button type="button" onclick="toggleSidebarMenu()" class="p-2 text-slate-300 hover:text-white rounded-xl hover:bg-slate-800 focus:outline-none transition shrink-0" aria-label="Toggle Navigation">
-        <i id="sidebarHamburgerIcon" class="fa-solid fa-bars text-base"></i>
-    </button>
+    <!-- Mobile Actions (Direct Logout & Hamburger Toggle) -->
+    <div class="flex items-center gap-1.5">
+        <a href="{% url 'logout' %}" class="px-2.5 py-1.5 text-rose-400 hover:text-white rounded-xl hover:bg-rose-500/20 border border-rose-500/20 text-xs font-semibold flex items-center gap-1.5 transition" title="Sign Out">
+            <i class="fa-solid fa-right-from-bracket text-xs"></i>
+            <span>Logout</span>
+        </a>
+        <button type="button" onclick="toggleSidebarMenu()" class="p-2 text-slate-300 hover:text-white rounded-xl hover:bg-slate-800 focus:outline-none transition shrink-0" aria-label="Toggle Navigation">
+            <i id="sidebarHamburgerIcon" class="fa-solid fa-bars text-base"></i>
+        </button>
+    </div>
 </header>
 
 <!-- Mobile Dark Backdrop Overlay -->
@@ -182,6 +188,15 @@
                 <i class="fa-solid fa-right-from-bracket text-xs"></i>
             </a>
         </div>
+
+        <!-- Prominent Mobile Sign Out Button -->
+        <a href="{% url 'logout' %}" class="w-full text-xs font-semibold text-rose-400 hover:text-white bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 rounded-xl px-3.5 py-2.5 flex items-center justify-between transition mt-2">
+            <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-right-from-bracket text-xs"></i>
+                <span>Sign Out</span>
+            </span>
+            <span class="text-[10px] uppercase font-bold tracking-wider text-rose-400/80">Logout</span>
+        </a>
     </div>
 </aside>
 
