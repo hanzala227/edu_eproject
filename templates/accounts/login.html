@@ -4,17 +4,17 @@
 {% block title %}Sign In • EduPredict AI Platform{% endblock %}
 
 {% block content %}
-<div class="w-screen h-screen flex items-center justify-center p-4 bg-slate-900">
-<div class="w-full max-w-5xl bg-slate-900 p-2.5 md:p-3.5 rounded-[44px] shadow-2xl border border-slate-800 relative overflow-hidden">
+<div class="min-h-screen w-full flex items-center justify-center p-3 sm:p-6 md:p-8 bg-slate-900 overflow-y-auto py-6 sm:py-10">
+<div class="w-full max-w-5xl bg-slate-900 p-2 sm:p-3 md:p-3.5 rounded-3xl sm:rounded-[44px] shadow-2xl border border-slate-800 relative my-auto">
     
     <!-- Subtle ambient glows (No muddy gradients) -->
     <div class="absolute -top-32 -left-32 w-72 h-72 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-32 -right-32 w-72 h-72 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
-    <div class="flex flex-col lg:flex-row min-h-[620px] rounded-[36px] overflow-hidden">
+    <div class="flex flex-col lg:flex-row min-h-0 lg:min-h-[620px] rounded-2xl sm:rounded-[36px] overflow-hidden">
         
         <!-- Left Side: Enterprise Slate Authority Panel -->
-        <div class="lg:w-5/12 bg-slate-900 p-8 md:p-12 flex flex-col justify-between relative z-10 text-white border-b lg:border-b-0 lg:border-r border-slate-800">
+        <div class="w-full lg:w-5/12 bg-slate-900 p-5 sm:p-8 md:p-12 flex flex-col justify-between relative z-10 text-white border-b lg:border-b-0 lg:border-r border-slate-800">
             <!-- Brand Lockup -->
             <div>
                 <div class="flex items-center space-x-3 mb-10">
@@ -75,7 +75,7 @@
         </div>
 
         <!-- Right Side: Crisp Slate-50 / Porcelain Form -->
-        <div class="lg:w-7/12 bg-slate-50 p-8 md:p-14 flex flex-col justify-center relative">
+        <div class="w-full lg:w-7/12 bg-slate-50 p-6 sm:p-8 md:p-14 flex flex-col justify-center relative">
             <div class="max-w-md w-full mx-auto space-y-7">
                 
                 <div>

@@ -19,19 +19,7 @@
   {% include 'includes/student_sidebar.html' %}
 
   <!-- Main Content -->
-  <main class="flex-1 md:ml-64 p-6 lg:p-8 space-y-6">
-
-    <!-- Mobile Topbar -->
-    <div class="md:hidden flex items-center justify-between bg-slate-900 text-white p-4 rounded-xl mb-4">
-      <span class="font-bold">EduPulse Portal</span>
-      <div class="flex gap-3 text-xs">
-        <a href="{% url 'student_dashboard' %}" class="text-indigo-400 font-semibold">Home</a>
-        <a href="{% url 'student_records' %}">Grades</a>
-        <a href="{% url 'student_attendance' %}">Attendance</a>
-        <a href="{% url 'student_support' %}">Support</a>
-        <a href="{% url 'logout' %}" class="text-rose-400">Logout</a>
-      </div>
-    </div>
+  <main class="flex-1 md:ml-64 p-4 sm:p-6 lg:p-8 space-y-6">
 
     <!-- Welcome Banner -->
     <div class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">

@@ -21,6 +21,7 @@ staticfiles/
 *.zip
 *.log
 .DS_Store
+cloudflared
 doc_assets/
 docs_screenshots/
 

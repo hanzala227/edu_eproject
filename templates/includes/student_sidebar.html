@@ -1,4 +1,48 @@
-<!-- Teammate Preserved Sidebar Navigation -->
+<!-- Mobile Top Navigation Header for Student Portal -->
+<header class="md:hidden flex items-center justify-between bg-slate-900 text-white px-4 py-3 border-b border-slate-800 sticky top-0 z-40 w-full shadow-md">
+  <div class="flex items-center gap-3">
+    <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold shadow-md shadow-indigo-600/30">
+      <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+    </div>
+    <div>
+      <h1 class="text-white font-bold text-sm tracking-tight leading-tight">EduPulse</h1>
+      <p class="text-[10px] text-slate-400">Student Portal</p>
+    </div>
+  </div>
+  <button type="button" onclick="document.getElementById('mobileStudentDrawer').classList.toggle('hidden')" class="p-2 text-slate-300 hover:text-white rounded-lg hover:bg-slate-800 focus:outline-none transition" aria-label="Toggle Navigation">
+    <i data-lucide="menu" class="w-5 h-5"></i>
+  </button>
+</header>
+
+<!-- Mobile Collapsible Menu -->
+<div id="mobileStudentDrawer" class="hidden md:hidden bg-slate-900 border-b border-slate-800 px-4 py-3 space-y-1.5 sticky top-[57px] z-40 shadow-xl">
+  <a href="{% url 'student_dashboard' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl {% if request.path == '/student/dashboard/' %}bg-indigo-600 text-white font-semibold{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %} text-xs transition">
+    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+    <span>Dashboard</span>
+  </a>
+  <a href="{% url 'student_records' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl {% if request.path == '/student/records/' %}bg-indigo-600 text-white font-semibold{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %} text-xs transition">
+    <i data-lucide="book-open" class="w-4 h-4"></i>
+    <span>Academic Records</span>
+  </a>
+  <a href="{% url 'student_attendance' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl {% if request.path == '/student/attendance/' %}bg-indigo-600 text-white font-semibold{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %} text-xs transition">
+    <i data-lucide="calendar-check" class="w-4 h-4"></i>
+    <span>Attendance</span>
+  </a>
+  <a href="{% url 'student_support' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl {% if request.path == '/student/support/' %}bg-indigo-600 text-white font-semibold{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %} text-xs transition">
+    <i data-lucide="life-buoy" class="w-4 h-4"></i>
+    <span>Advising & Support</span>
+  </a>
+  <div class="pt-2 border-t border-slate-800 flex items-center justify-between px-1">
+    <div class="text-xs text-slate-400 truncate max-w-[200px]">
+      <span class="font-semibold text-white">{{ student.full_name|default:user.full_name|default:"Student" }}</span>
+    </div>
+    <a href="{% url 'logout' %}" class="text-rose-400 text-xs font-semibold hover:underline flex items-center gap-1.5">
+      <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Logout
+    </a>
+  </div>
+</div>
+
+<!-- Desktop Sidebar Navigation (Preserved Teammate UI) -->
 <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between hidden md:flex fixed h-full z-20">
   <div>
     <!-- Brand -->
@@ -23,7 +67,7 @@
         <span>Academic Records</span>
       </a>
       <a href="{% url 'student_attendance' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl {% if request.path == '/student/attendance/' %}bg-indigo-600 text-white font-medium shadow-sm{% else %}hover:bg-slate-800 hover:text-white transition{% endif %}">
-        <i data-lucide="calendar-check" class="w-5 h-5"></i>
+        <i data-lucide="calendar-check" class="w-5 h-4"></i>
         <span>Attendance</span>
       </a>
       <a href="{% url 'student_support' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl {% if request.path == '/student/support/' %}bg-indigo-600 text-white font-medium shadow-sm{% else %}hover:bg-slate-800 hover:text-white transition{% endif %}">

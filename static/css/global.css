@@ -57,13 +57,12 @@
     --shadow-inner-hairline: inset 0 1px 1px 0 rgba(255, 255, 255, 0.6);
 }
 
-/* Base Reset - Bulletproof Full-Viewport Frame */
+/* Base Reset - Full-Viewport Responsive Frame */
 html, body {
-    height: 100%;
+    min-height: 100%;
     width: 100%;
     margin: 0;
     padding: 0;
-    overflow: hidden; /* Document-level window NEVER scrolls */
     background-color: var(--bg-app);
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     color: var(--text-primary);
@@ -88,44 +87,32 @@ html, body {
 }
 
 /* ==============================================================================
-   REUSABLE ENTERPRISE LAYOUT CONTAINERS (100% STICKY SIDEBAR + SCROLLABLE CANVAS)
+   REUSABLE ENTERPRISE LAYOUT CONTAINERS (DESKTOP FROZEN + MOBILE FLUID)
    ============================================================================== */
 .app-shell {
-    width: 100vw;
-    height: 100vh;
-    padding: 10px;
+    width: 100%;
+    min-height: 100vh;
     box-sizing: border-box;
     display: flex;
-    overflow: hidden;
     background-color: var(--bg-app);
 }
 
 .app-frame {
     display: flex;
     width: 100%;
-    height: 100%;
-    border-radius: 28px;
+    min-height: 100vh;
     background-color: var(--bg-sidebar);
     border: 1px solid var(--border-dark);
-    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7);
-    overflow: hidden;
     position: relative;
 }
 
 .app-sidebar {
-    width: 270px;
-    min-width: 270px;
-    max-width: 270px;
-    height: 100%;
-    flex-shrink: 0;
     background-color: var(--bg-sidebar);
     border-right: 1px solid var(--border-dark);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     padding: 1.25rem 1rem;
-    overflow-y: auto;
-    overflow-x: hidden;
     user-select: none;
     z-index: 30;
     position: relative;
@@ -134,16 +121,102 @@ html, body {
 .app-main-canvas {
     flex: 1;
     min-width: 0;
-    height: 100%;
     background-color: var(--bg-surface);
-    border-radius: 24px;
-    margin: 6px;
-    padding: 1.75rem 2rem;
-    overflow-y: auto;
-    overflow-x: hidden;
     display: flex;
     flex-direction: column;
     gap: 1.75rem;
+}
+
+/* Desktop Styles (>= 1025px): Frozen sticky frame */
+@media (min-width: 1025px) {
+    html, body {
+        height: 100%;
+        overflow: hidden;
+    }
+    .app-shell {
+        width: 100vw;
+        height: 100vh;
+        padding: 10px;
+        overflow: hidden;
+    }
+    .app-frame {
+        height: 100%;
+        border-radius: 28px;
+        box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7);
+        overflow: hidden;
+    }
+    .app-sidebar {
+        width: 270px;
+        min-width: 270px;
+        max-width: 270px;
+        height: 100%;
+        flex-shrink: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+    .app-main-canvas {
+        height: 100%;
+        border-radius: 24px;
+        margin: 6px;
+        padding: 1.75rem 2rem;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+}
+
+/* Mobile & Tablet Styles (< 1025px): Responsive fluid scroll */
+@media (max-width: 1024px) {
+    html, body {
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        height: auto !important;
+        min-height: 100% !important;
+    }
+    .app-shell {
+        height: auto !important;
+        min-height: 100vh !important;
+        padding: 0 !important;
+        flex-direction: column !important;
+        overflow: visible !important;
+    }
+    .app-frame {
+        flex-direction: column !important;
+        height: auto !important;
+        min-height: 100vh !important;
+        border-radius: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+    }
+    .app-sidebar {
+        width: 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        border-right: none !important;
+        border-bottom: 1px solid var(--border-dark) !important;
+        padding: 0.85rem 1rem !important;
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 50 !important;
+        overflow: visible !important;
+    }
+    .app-main-canvas {
+        width: 100% !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        padding: 1.25rem 1rem !important;
+        overflow-y: visible !important;
+        overflow-x: hidden !important;
+        gap: 1.25rem !important;
+    }
+    .table-container-enterprise {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+    .table-enterprise {
+        min-width: 560px !important;
+    }
 }
 
 /* ==============================================================================
