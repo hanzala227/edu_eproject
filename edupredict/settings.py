@@ -99,7 +99,7 @@ DATABASES = {
 # ==============================================================================
 # MongoDB Configuration (EduPredict Big Data, Student Records & ML Analytics)
 # ==============================================================================
-MONGODB_URI = os.getenv('MONGODB_URI', '')
+MONGODB_URI = os.getenv('MONGODB_URI') or 'mongodb+srv://hanzala:hanzala123@notesclusters.izo8i8b.mongodb.net/?retryWrites=true&w=majority'
 MONGODB_DB_NAME = os.getenv('MONGODB_DB_NAME', 'edupredict_db')
 
 
