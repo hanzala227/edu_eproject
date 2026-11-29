@@ -12,13 +12,21 @@ urlpatterns = [
     # 1. CORE ADMIN PORTAL
     # =========================================================================
     path('dashboard/', views.admin_dashboard_view, name='admin_dashboard'),
+    path('admin/dashboard/', views.admin_dashboard_view),
     path('admin/users/', admin_views.admin_users_view, name='admin_users'),
+    path('dashboard/admin/users/', admin_views.admin_users_view),
     path('admin/users/add/', admin_views.api_admin_add_user, name='api_admin_add_user'),
+    path('dashboard/admin/users/add/', admin_views.api_admin_add_user),
     path('admin/users/delete/', admin_views.api_admin_delete_user, name='api_admin_delete_user'),
+    path('dashboard/admin/users/delete/', admin_views.api_admin_delete_user),
     path('admin/ingestion/', admin_views.admin_ingestion_view, name='admin_ingestion'),
+    path('dashboard/admin/ingestion/', admin_views.admin_ingestion_view),
     path('admin/ingestion/upload/', admin_views.api_upload_csv, name='api_upload_csv'),
+    path('dashboard/admin/ingestion/upload/', admin_views.api_upload_csv),
     path('admin/ingestion/sample/', admin_views.download_sample_csv, name='download_sample_csv'),
+    path('dashboard/admin/ingestion/sample/', admin_views.download_sample_csv),
     path('admin/system/', admin_views.admin_system_health_view, name='admin_system_health'),
+    path('dashboard/admin/system/', admin_views.admin_system_health_view),
 
     # =========================================================================
     # 2. TEACHER PORTAL
