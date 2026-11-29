@@ -1,7 +1,30 @@
 {% load static %}
-<aside class="app-sidebar">
-    <div class="space-y-5">
-        <!-- Brand Lockup -->
+<!-- Mobile Topbar Navigation (Visible only on mobile / tablets) -->
+<header class="lg:hidden flex items-center justify-between bg-slate-900 border-b border-slate-800 px-4 py-3 sticky top-0 z-40 w-full shadow-md">
+    <div class="flex items-center space-x-2.5">
+        <div class="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-black text-sm shadow-md shadow-indigo-600/30 shrink-0">
+            <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div class="min-w-0">
+            <span class="text-sm font-extrabold tracking-tight text-white flex items-center gap-1.5">
+                EduPredict <span class="text-[9px] uppercase tracking-wider bg-indigo-500/20 text-indigo-400 px-1.5 py-0.5 rounded-full font-bold">PRO</span>
+            </span>
+        </div>
+    </div>
+    
+    <!-- Mobile Hamburger Toggle Button -->
+    <button type="button" onclick="toggleSidebarMenu()" class="p-2 text-slate-300 hover:text-white rounded-xl hover:bg-slate-800 focus:outline-none transition shrink-0" aria-label="Toggle Navigation">
+        <i id="sidebarHamburgerIcon" class="fa-solid fa-bars text-base"></i>
+    </button>
+</header>
+
+<!-- Mobile Dark Backdrop Overlay -->
+<div id="sidebarBackdrop" onclick="toggleSidebarMenu(false)" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-40 lg:hidden transition-opacity"></div>
+
+<!-- Enterprise Sidebar (Desktop: Sticky Left Column; Mobile: Slide-over Drawer) -->
+<aside id="appSidebarElement" class="app-sidebar hidden lg:flex fixed lg:static inset-y-0 left-0 z-50 w-72 lg:w-[270px] shadow-2xl lg:shadow-none flex-col justify-between">
+    <div class="space-y-4">
+        <!-- Brand Lockup with Close button on Mobile -->
         <div class="flex items-center justify-between pb-2 border-b border-slate-800">
             <div class="flex items-center space-x-3">
                 <div class="w-10 h-10 rounded-2xl bg-indigo-600 flex items-center justify-center text-white font-black text-lg shadow-md shadow-indigo-600/30 shrink-0">
@@ -14,22 +37,20 @@
                     <p class="text-[10px] text-slate-400 font-semibold tracking-wider uppercase truncate">Enterprise Intelligence</p>
                 </div>
             </div>
-            <!-- Mobile Hamburger Toggle -->
-            <button type="button" onclick="document.getElementById('sidebarNavDrawer').classList.toggle('hidden');" class="lg:hidden p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 focus:outline-none transition shrink-0 ml-2" aria-label="Toggle Portal Menu">
-                <i class="fa-solid fa-bars text-base"></i>
+            
+            <!-- Mobile Close Button -->
+            <button type="button" onclick="toggleSidebarMenu(false)" class="lg:hidden p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800">
+                <i class="fa-solid fa-xmark text-sm"></i>
             </button>
         </div>
 
-        <!-- Collapsible Navigation & Profile Drawer -->
-        <div id="sidebarNavDrawer" class="hidden lg:flex lg:flex-col lg:justify-between flex-1 space-y-4">
-            <div>
-                <!-- Role Badge Header -->
-                <div class="px-1 flex items-center justify-between mb-2">
-                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Portal Navigation</span>
-                    <span class="badge-role-{{ user.role|default:'student' }} uppercase text-[9px] font-bold">
-                        {{ user.role|default:'student' }}
-                    </span>
-                </div>
+        <!-- Role Badge Header -->
+        <div class="px-1 flex items-center justify-between">
+            <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Portal Navigation</span>
+            <span class="badge-role-{{ user.role|default:'student' }} uppercase text-[9px] font-bold">
+                {{ user.role|default:'student' }}
+            </span>
+        </div>
 
         <!-- Dynamic Navigation Links by Role -->
         <nav class="space-y-1">
@@ -162,5 +183,31 @@
             </a>
         </div>
     </div>
-</div>
 </aside>
+
+<script>
+    function toggleSidebarMenu(force) {
+        const sb = document.getElementById('appSidebarElement');
+        const bd = document.getElementById('sidebarBackdrop');
+        const icon = document.getElementById('sidebarHamburgerIcon');
+        if (!sb || !bd) return;
+        const willOpen = (typeof force === 'boolean') ? force : sb.classList.contains('hidden');
+        if (willOpen) {
+            sb.classList.remove('hidden');
+            sb.classList.add('flex');
+            bd.classList.remove('hidden');
+            if (icon) {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-xmark');
+            }
+        } else {
+            sb.classList.add('hidden');
+            sb.classList.remove('flex');
+            bd.classList.add('hidden');
+            if (icon) {
+                icon.classList.remove('fa-xmark');
+                icon.classList.add('fa-bars');
+            }
+        }
+    }
+</script>

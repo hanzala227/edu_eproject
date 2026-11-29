@@ -7,7 +7,40 @@
     <title>{% block title %}EduPredict AI • Enterprise Platform{% endblock %}</title>
     
     <!-- Central Global Design System CSS -->
-    <link rel="stylesheet" href="{% static 'css/global.css' %}">
+    <link rel="stylesheet" href="{% static 'css/global.css' %}?v=5.1">
+    <style>
+        /* Global Mobile Responsive Guarantee */
+        @media (max-width: 1024px) {
+            html, body {
+                overflow-x: hidden !important;
+                max-width: 100vw !important;
+                height: auto !important;
+                min-height: 100vh !important;
+            }
+            .app-shell, .app-frame {
+                flex-direction: column !important;
+                width: 100% !important;
+                height: auto !important;
+                min-height: 100vh !important;
+                padding: 0 !important;
+                border-radius: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+            .app-sidebar.hidden {
+                display: none !important;
+            }
+            .app-main-canvas {
+                width: 100% !important;
+                max-width: 100vw !important;
+                box-sizing: border-box !important;
+                padding: 1rem !important;
+                margin: 0 !important;
+                border-radius: 0 !important;
+                overflow-x: hidden !important;
+            }
+        }
+    </style>
     
     <!-- Tailwind CSS CDN (Utility layer) -->
     <script src="https://cdn.tailwindcss.com"></script>
