@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Early Warning Alerts • EduPredict AI{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    <div class="app-frame">
+        {% include 'includes/sidebar.html' %}
+
+        <!-- Scrollable Main Canvas -->
+        <main class="app-main-canvas">
+            
+            <!-- Header Bar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h2 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">
+                            Early Warning & Intervention Notifications
+                        </h2>
+                        <span class="text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                            Continuous Monitoring
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1 font-medium">
+                        Algorithmic indicators for consecutive class absences, low continuous assessment scores, and faculty interventions.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <span class="text-xs text-gray-500 font-medium">
+                        Critical: <strong class="text-rose-600">{{ critical_count }}</strong> • Warnings: <strong class="text-amber-600">{{ warning_count }}</strong>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Alerts List Card -->
+            <div class="card-enterprise p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-100">
+                    <div>
+                        <h3 class="text-base font-extrabold text-[#0F172A]">Active Alert Stream</h3>
+                        <p class="text-xs text-gray-400">Mark notifications as resolved once advising sessions are scheduled.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select id="status-filter" onchange="filterAlerts()" class="select-enterprise text-xs">
+                            <option value="all">All Alerts</option>
+                            <option value="active">Active Only</option>
+                            <option value="resolved">Resolved</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="space-y-3" id="alerts-container">
+                    {% for a in alerts %}
+                    <div class="p-4 rounded-2xl bg-gray-50/80 hover:bg-gray-100/80 border border-gray-100 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4 alert-item" data-resolved="{% if a.is_resolved %}true{% else %}false{% endif %}" id="alert-card-{{ a.student_id }}">
+                        <div class="flex items-start gap-3 min-w-0 flex-1">
+                            <div class="w-9 h-9 rounded-2xl flex items-center justify-center text-sm shrink-0 mt-0.5 {% if a.severity == 'critical' %}bg-rose-500 text-white shadow-lg shadow-rose-500/20{% else %}bg-amber-500 text-white shadow-lg shadow-amber-500/20{% endif %}">
+                                <i class="fa-solid {% if a.severity == 'critical' %}fa-triangle-exclamation{% else %}fa-bell{% endif %}"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <p class="text-xs font-bold text-gray-900">{{ a.student_name }}</p>
+                                    <span class="text-[10px] font-mono text-gray-400 font-semibold">{{ a.student_id }}</span>
+                                    <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded {% if a.severity == 'critical' %}bg-rose-100 text-rose-700{% else %}bg-amber-100 text-amber-700{% endif %} font-bold">
+                                        {{ a.alert_type|default:"ML_ALERT" }}
+                                    </span>
+                                </div>
+                                <p class="text-xs text-gray-600 mt-1 leading-normal">{{ a.message }}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 shrink-0 self-end sm:self-center" id="action-box-{{ a.student_id }}">
+                            {% if a.is_resolved %}
+                            <span class="badge-status-resolved">
+                                <i class="fa-solid fa-check"></i> Resolved
+                            </span>
+                            {% else %}
+                            <button
+                                onclick="resolveAlert('{{ a.student_id }}')"
+                                class="btn-success-enterprise text-xs">
+                                <i class="fa-solid fa-check text-[10px]"></i>
+                                <span>Resolve Alert</span>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="p-8 text-center text-gray-400">
+                        <i class="fa-regular fa-bell-slash text-2xl mb-2 text-gray-300"></i>
+                        <p class="text-xs">No active early warning alerts at this time.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script>
+    function filterAlerts() {
+        const filter = document.getElementById('status-filter').value;
+        const items = document.querySelectorAll('.alert-item');
+        items.forEach(el => {
+            const isResolved = el.dataset.resolved === 'true';
+            if (filter === 'all') {
+                el.style.display = '';
+            } else if (filter === 'active' && !isResolved) {
+                el.style.display = '';
+            } else if (filter === 'resolved' && isResolved) {
+                el.style.display = '';
+            } else {
+                el.style.display = 'none';
+            }
+        });
+    }
+
+    async function resolveAlert(studentId) {
+        const form = new FormData();
+        form.append('student_id', studentId);
+
+        try {
+            const res = await fetch("{% url 'api_resolve_alert' %}", { method: 'POST', body: form });
+            const data = await res.json();
+            if (data.success) {
+                const actionBox = document.getElementById(`action-box-${studentId}`);
+                if (actionBox) {
+                    actionBox.innerHTML = '<span class="badge-status-resolved"><i class="fa-solid fa-check"></i> Resolved</span>';
+                }
+                const card = document.getElementById(`alert-card-${studentId}`);
+                if (card) {
+                    card.dataset.resolved = 'true';
+                }
+                showToast(data.message, 'success', 'Alert Resolved');
+            } else {
+                showToast(data.error || 'Failed to resolve', 'error');
+            }
+        } catch(err) {
+            showToast('Network error while resolving alert', 'error');
+        }
+    }
+</script>
+{% endblock %}

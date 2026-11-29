@@ -11,22 +11,22 @@ from edupredict.db import (
     COLL_ALERTS,
     COLL_COURSES
 )
+from accounts.views import role_required
 from ml_engine.predictor import ml_service
 
 
+@role_required(['admin'])
 def admin_dashboard_view(request):
     """
     Renders the React SPA Dashboard Shell.
     """
     current_user = request.session.get('user')
-    if not current_user:
-        return redirect('login')
-
     return render(request, "analytics/admin_dashboard.html", {
         "user": current_user
     })
 
 
+@role_required(['admin'])
 def api_dashboard_data(request):
     """
     REST API Endpoint: Returns 100% dynamic data directly from MongoDB Atlas
@@ -152,3 +152,10 @@ def api_sync_models(request):
         })
     except Exception as e:
         return JsonResponse({"success": False, "error": str(e)}, status=500)
+
+
+def custom_404_view(request, exception=None):
+    """Renders the centralized enterprise 404 page."""
+    user = request.session.get('user')
+    return render(request, "404.html", {"user": user}, status=404)
+

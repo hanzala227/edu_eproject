@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Advising Tickets • EduPredict AI{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    <div class="app-frame">
+        {% include 'includes/sidebar.html' %}
+
+        <!-- Scrollable Main Canvas -->
+        <main class="app-main-canvas">
+
+            <!-- Header Bar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h2 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">
+                            Student Advising & Counseling Tickets
+                        </h2>
+                        <span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full">
+                            Support Desk
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1 font-medium">
+                        Academic queries, counseling requests, and tutoring applications submitted directly by enrolled students.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <span class="text-xs text-gray-500 font-medium">
+                        Pending: <strong class="text-amber-600 font-bold" id="header-open-count">{{ open_count }}</strong> • Resolved: <strong class="text-emerald-600 font-bold" id="header-resolved-count">{{ resolved_count }}</strong>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Scorecards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div class="card-enterprise p-5 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 text-lg shrink-0">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Total Inquiries</p>
+                        <p class="text-2xl font-black text-[#0F172A] tracking-tight">{{ total_tickets }}</p>
+                        <p class="text-[10px] text-gray-400 mt-0.5">Logged across all terms</p>
+                    </div>
+                </div>
+
+                <div class="card-enterprise p-5 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600 text-lg shrink-0">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Pending Action</p>
+                        <p class="text-2xl font-black text-amber-600 tracking-tight" id="card-open-count">{{ open_count }}</p>
+                        <p class="text-[10px] text-gray-400 mt-0.5">Awaiting faculty reply</p>
+                    </div>
+                </div>
+
+                <div class="card-enterprise p-5 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 text-lg shrink-0">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Resolved Cases</p>
+                        <p class="text-2xl font-black text-emerald-600 tracking-tight" id="card-resolved-count">{{ resolved_count }}</p>
+                        <p class="text-[10px] text-gray-400 mt-0.5">Completed advising sessions</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tickets Filter & Search Bar -->
+            <div class="card-enterprise p-6 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-gray-100">
+                    <div>
+                        <h3 class="text-base font-extrabold text-[#0F172A]">Student Inquiries Feed</h3>
+                        <p class="text-xs text-gray-400">Review student needs and mark tickets resolved as advising tasks are settled.</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                            <input 
+                                type="text" 
+                                id="ticket-search" 
+                                oninput="filterTickets()" 
+                                placeholder="Search by student, ID, topic..." 
+                                class="input-enterprise text-xs pl-8 py-2 w-full sm:w-64"
+                            />
+                        </div>
+                        <select id="status-filter" onchange="filterTickets()" class="select-enterprise text-xs">
+                            <option value="all">All Statuses</option>
+                            <option value="open" selected>Open / Pending Only</option>
+                            <option value="resolved">Resolved Only</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tickets List -->
+                <div class="space-y-3.5" id="tickets-container">
+                    {% for t in tickets %}
+                    <div class="p-4 sm:p-5 rounded-2xl bg-gray-50/80 hover:bg-gray-100/70 border border-gray-100 transition flex flex-col md:flex-row md:items-center justify-between gap-4 ticket-card" 
+                         data-resolved="{% if t.status == 'resolved' %}true{% else %}false{% endif %}" 
+                         data-search="{{ t.user_name|lower }} {{ t.student_id|lower }} {{ t.ticket_id|lower }} {{ t.subject|lower }} {{ t.category|lower }}"
+                         id="ticket-card-{{ t.ticket_id }}">
+                        
+                        <div class="flex items-start gap-3.5 min-w-0 flex-1">
+                            <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-sm shrink-0 mt-0.5 {% if t.status == 'resolved' %}bg-emerald-500/10 text-emerald-600 border border-emerald-200{% else %}bg-indigo-500/10 text-indigo-600 border border-indigo-200{% endif %}">
+                                <i class="fa-solid {% if t.status == 'resolved' %}fa-check-double{% else %}fa-envelope-open-text{% endif %}"></i>
+                            </div>
+
+                            <div class="min-w-0 space-y-1.5 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-xs font-bold text-gray-900">{{ t.user_name|default:"Enrolled Student" }}</span>
+                                    <span class="text-[10px] font-mono text-gray-400 font-semibold">({{ t.student_id }})</span>
+                                    <span class="text-[10px] font-mono text-indigo-600 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-full font-bold">
+                                        #{{ t.ticket_id }}
+                                    </span>
+                                    <span class="text-[10px] font-medium text-gray-500 bg-white border border-gray-200 px-2 py-0.5 rounded-full">
+                                        {{ t.category|default:"Advising" }}
+                                    </span>
+                                    <span class="text-[10px] text-gray-400 ml-auto font-mono">
+                                        {{ t.created_at_str }}
+                                    </span>
+                                </div>
+
+                                <p class="text-xs font-bold text-gray-800">{{ t.subject }}</p>
+                                <p class="text-xs text-gray-600 leading-relaxed">{{ t.message }}</p>
+                            </div>
+                        </div>
+
+                        <!-- Action Button Box -->
+                        <div class="flex items-center gap-3 shrink-0 self-end md:self-center" id="action-box-{{ t.ticket_id }}">
+                            {% if t.status == 'resolved' %}
+                            <span class="badge-status-resolved">
+                                <i class="fa-solid fa-check"></i> Resolved
+                            </span>
+                            {% else %}
+                            <button
+                                onclick="resolveTicket('{{ t.ticket_id }}')"
+                                class="btn-success-enterprise text-xs">
+                                <i class="fa-solid fa-check text-[10px]"></i>
+                                <span>Mark Resolved</span>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="p-12 text-center text-gray-400">
+                        <i class="fa-solid fa-headset text-3xl mb-3 text-gray-300"></i>
+                        <p class="text-sm font-bold text-gray-600">No Student Inquiries</p>
+                        <p class="text-xs text-gray-400 mt-1">There are currently no open support tickets from students.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script>
+    function filterTickets() {
+        const statusFilter = document.getElementById('status-filter').value;
+        const searchQuery = document.getElementById('ticket-search').value.toLowerCase().trim();
+        const cards = document.querySelectorAll('.ticket-card');
+
+        cards.forEach(card => {
+            const isResolved = card.dataset.resolved === 'true';
+            const searchData = card.dataset.search || '';
+
+            const matchesStatus = (statusFilter === 'all') ||
+                                  (statusFilter === 'open' && !isResolved) ||
+                                  (statusFilter === 'resolved' && isResolved);
+
+            const matchesSearch = !searchQuery || searchData.includes(searchQuery);
+
+            if (matchesStatus && matchesSearch) {
+                card.style.display = '';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    async function resolveTicket(ticketId) {
+        const form = new FormData();
+        form.append('ticket_id', ticketId);
+
+        try {
+            const res = await fetch("{% url 'api_resolve_ticket' %}", {
+                method: 'POST',
+                body: form
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                const actionBox = document.getElementById(`action-box-${ticketId}`);
+                if (actionBox) {
+                    actionBox.innerHTML = '<span class="badge-status-resolved"><i class="fa-solid fa-check"></i> Resolved</span>';
+                }
+                const card = document.getElementById(`ticket-card-${ticketId}`);
+                if (card) {
+                    card.dataset.resolved = 'true';
+                }
+
+                // Update counter numbers dynamically
+                const openCountHeader = document.getElementById('header-open-count');
+                const resolvedCountHeader = document.getElementById('header-resolved-count');
+                const cardOpenCount = document.getElementById('card-open-count');
+                const cardResolvedCount = document.getElementById('card-resolved-count');
+
+                if (openCountHeader) {
+                    let cur = parseInt(openCountHeader.innerText, 10) || 0;
+                    if (cur > 0) openCountHeader.innerText = cur - 1;
+                }
+                if (cardOpenCount) {
+                    let cur = parseInt(cardOpenCount.innerText, 10) || 0;
+                    if (cur > 0) cardOpenCount.innerText = cur - 1;
+                }
+                if (resolvedCountHeader) {
+                    let cur = parseInt(resolvedCountHeader.innerText, 10) || 0;
+                    resolvedCountHeader.innerText = cur + 1;
+                }
+                if (cardResolvedCount) {
+                    let cur = parseInt(cardResolvedCount.innerText, 10) || 0;
+                    cardResolvedCount.innerText = cur + 1;
+                }
+
+                // If currently viewing only 'open', re-filter to hide the newly resolved ticket
+                filterTickets();
+
+                showToast(data.message, 'success', 'Ticket Resolved');
+            } else {
+                showToast(data.error || 'Failed to update ticket status', 'error', 'Resolution Failed');
+            }
+        } catch (err) {
+            showToast('Network error while resolving ticket.', 'error', 'Network Error');
+        }
+    }
+
+    // Apply default initial filter on load
+    document.addEventListener('DOMContentLoaded', () => {
+        filterTickets();
+    });
+</script>
+{% endblock %}

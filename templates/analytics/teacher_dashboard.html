@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Faculty Command Center • EduPredict AI{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    <div class="app-frame">
+        {% include 'includes/sidebar.html' %}
+
+        <!-- Scrollable Main Canvas -->
+        <main class="app-main-canvas">
+            
+            <!-- Header Bar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h2 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">
+                            Faculty Classroom Command
+                        </h2>
+                        <span class="text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-0.5 rounded-full">
+                            Active Academic Term
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1 font-medium">
+                        Welcome back, <span class="font-bold text-[#0F172A]">{{ user.full_name|default:user.username }}</span>. Review student engagement, exam milestones, and machine learning retention alerts.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <a href="{% url 'teacher_students' %}" class="btn-primary-enterprise">
+                        <i class="fa-solid fa-pen-to-square text-xs"></i>
+                        <span>Open Live Gradebook</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Faculty Metrics Scorecards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Assigned Courses</span>
+                        <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-chalkboard"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-[#0F172A] mt-2">{{ metrics.total_courses }}</p>
+                    <span class="text-[11px] text-gray-400 font-medium">{{ user.department|default:"Computer Science" }}</span>
+                </div>
+
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Enrolled Cohort</span>
+                        <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-[#0F172A] mt-2">{{ metrics.total_students }}</p>
+                    <span class="text-[11px] text-indigo-600 font-medium">Students monitored</span>
+                </div>
+
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Class Average CGPA</span>
+                        <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-emerald-600 mt-2">{{ metrics.avg_gpa }}</p>
+                    <span class="text-[11px] text-gray-400 font-medium">Institutional target: 3.0</span>
+                </div>
+
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">At-Risk Interventions</span>
+                        <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-rose-600 mt-2">{{ metrics.at_risk_count }}</p>
+                    <span class="text-[11px] text-rose-600 font-medium">Needs faculty advisement</span>
+                </div>
+            </div>
+
+            <!-- Two-Column Layout: Assigned Courses & High Priority Alerts -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Assigned Courses (2 Cols) -->
+                <div class="lg:col-span-2 card-enterprise p-6 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                        <div>
+                            <h3 class="text-base font-extrabold text-[#0F172A]">My Instruction Sections</h3>
+                            <p class="text-xs text-gray-400">Class rosters, room allocations, and student enrollment loads.</p>
+                        </div>
+                    </div>
+
+                    <div class="table-container-enterprise">
+                        <table class="table-enterprise">
+                            <thead>
+                                <tr>
+                                    <th class="th-enterprise">Course Info</th>
+                                    <th class="th-enterprise">Department</th>
+                                    <th class="th-enterprise">Schedule</th>
+                                    <th class="th-enterprise">Enrolled Capacity</th>
+                                    <th class="th-enterprise text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for c in courses %}
+                                <tr class="tr-enterprise">
+                                    <td class="td-enterprise">
+                                        <p class="font-bold text-[#0F172A]">{{ c.course_name }}</p>
+                                        <span class="text-[11px] font-mono text-indigo-600 font-bold">{{ c.course_code }} • {{ c.credits }} Credits</span>
+                                    </td>
+                                    <td class="td-enterprise text-gray-600 font-medium">
+                                        {{ c.department }}
+                                    </td>
+                                    <td class="td-enterprise text-gray-500 text-xs">
+                                        {{ c.schedule|default:"Mon/Wed 10:00 AM" }}
+                                    </td>
+                                    <td class="td-enterprise">
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-bold text-[#0F172A] text-xs">{{ c.enrolled_count|default:45 }} / {{ c.capacity|default:60 }}</span>
+                                            <div class="w-16 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                                                <div class="h-full bg-indigo-600 rounded-full" style="width: 75%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="td-enterprise text-right">
+                                        <a href="{% url 'teacher_students' %}" class="btn-secondary-enterprise py-1 px-3 text-xs">
+                                            <span>Roster</span>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="td-enterprise text-center text-gray-400 py-6">
+                                        No courses assigned.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Priority Warning Alerts (1 Col) -->
+                <div class="card-enterprise p-6 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                        <div>
+                            <h3 class="text-base font-extrabold text-[#0F172A]">Classroom Alerts</h3>
+                            <p class="text-xs text-gray-400">Triggered by attendance drops & quiz scores.</p>
+                        </div>
+                        <a href="{% url 'teacher_alerts' %}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">View All</a>
+                    </div>
+
+                    <div class="space-y-3">
+                        {% for a in alerts %}
+                        <div class="p-3 rounded-2xl bg-gray-50 border border-gray-100 flex items-start gap-3">
+                            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs shrink-0 mt-0.5 {% if a.severity == 'critical' %}bg-rose-500 text-white{% else %}bg-amber-500 text-white{% endif %}">
+                                <i class="fa-solid {% if a.severity == 'critical' %}fa-triangle-exclamation{% else %}fa-bell{% endif %}"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-bold text-gray-900 truncate">{{ a.student_name }}</p>
+                                <p class="text-[11px] text-gray-500 line-clamp-2 mt-0.5">{{ a.message }}</p>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-xs text-gray-400 text-center py-4">No active warnings for your classes.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+{% endblock %}

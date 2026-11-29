@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Academic Intelligence Dashboard • EduPredict AI{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    <div class="app-frame">
+        {% include 'includes/sidebar.html' %}
+
+        <!-- Scrollable Main Canvas -->
+        <main class="app-main-canvas">
+            
+            <!-- Header Bar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h2 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">
+                            Learner Academic Command
+                        </h2>
+                        <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                            {{ student.program|default:"BSCS" }} • Semester {{ student.current_semester|default:3 }}
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1 font-medium">
+                        Welcome, <span class="font-bold text-[#0F172A]">{{ student.full_name|default:user.username }}</span> ({{ student.student_id|default:"STU-2023-0001" }}). Track your continuous GPA, ML trajectory forecasts, and attendance status.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <a href="{% url 'student_support' %}" class="btn-primary-enterprise">
+                        <i class="fa-solid fa-headset text-xs"></i>
+                        <span>Contact Academic Advisor</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Student Metrics Scorecards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Cumulative CGPA</span>
+                        <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-[#0F172A] mt-2">{{ metrics.cgpa }} <span class="text-xs text-gray-400 font-normal">/ 4.0</span></p>
+                    <span class="text-[11px] text-gray-400 font-medium">Recorded in MongoDB</span>
+                </div>
+
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">ML Predicted Next CGPA</span>
+                        <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-sky-600 mt-2">{{ metrics.predicted_gpa }}</p>
+                    <span class="text-[11px] text-sky-600 font-medium">Trajectory: {{ metrics.trajectory }}</span>
+                </div>
+
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Attendance Rate</span>
+                        <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-emerald-600 mt-2">{{ metrics.attendance }}%</p>
+                    <span class="text-[11px] text-gray-400 font-medium">Minimum Required: 75%</span>
+                </div>
+
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Academic Risk Status</span>
+                        <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        {% if metrics.risk_tier == 'Critical' %}
+                        <span class="badge-tier-critical text-xs">{{ metrics.risk_tier }} Risk</span>
+                        {% elif metrics.risk_tier == 'High' %}
+                        <span class="badge-tier-high text-xs">{{ metrics.risk_tier }} Risk</span>
+                        {% elif metrics.risk_tier == 'Medium' %}
+                        <span class="badge-tier-medium text-xs">{{ metrics.risk_tier }} Risk</span>
+                        {% else %}
+                        <span class="badge-tier-low text-xs">Safe / Low Risk</span>
+                        {% endif %}
+                    </div>
+                    <span class="text-[11px] text-gray-400 font-medium mt-1">Calibrated by ML Engine</span>
+                </div>
+            </div>
+
+            <!-- Main Split: Active Enrolled Courses & Advising Notifications -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Enrolled Course Evaluations (2 Cols) -->
+                <div class="lg:col-span-2 card-enterprise p-6 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                        <div>
+                            <h3 class="text-base font-extrabold text-[#0F172A]">Current Semester Courses</h3>
+                            <p class="text-xs text-gray-400">Continuous assessment breakdown and letter grades.</p>
+                        </div>
+                        <a href="{% url 'student_records' %}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">Full Transcript</a>
+                    </div>
+
+                    <div class="table-container-enterprise">
+                        <table class="table-enterprise">
+                            <thead>
+                                <tr>
+                                    <th class="th-enterprise">Course Name</th>
+                                    <th class="th-enterprise text-center">Quiz</th>
+                                    <th class="th-enterprise text-center">Assign</th>
+                                    <th class="th-enterprise text-center">Midterm</th>
+                                    <th class="th-enterprise text-center">Final</th>
+                                    <th class="th-enterprise text-center">Total</th>
+                                    <th class="th-enterprise text-right">Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for g in grades %}
+                                <tr class="tr-enterprise">
+                                    <td class="td-enterprise">
+                                        <p class="font-bold text-[#0F172A]">{{ g.course_name }}</p>
+                                        <span class="text-[11px] font-mono text-indigo-600 font-bold">{{ g.course_code }}</span>
+                                    </td>
+                                    <td class="td-enterprise text-center font-mono text-gray-600">{{ g.quiz_score }}</td>
+                                    <td class="td-enterprise text-center font-mono text-gray-600">{{ g.assignment_score }}</td>
+                                    <td class="td-enterprise text-center font-mono text-gray-600">{{ g.midterm_score }}</td>
+                                    <td class="td-enterprise text-center font-mono text-gray-600">{{ g.final_score }}</td>
+                                    <td class="td-enterprise text-center font-mono font-bold text-[#0F172A]">{{ g.total_score }}%</td>
+                                    <td class="td-enterprise text-right">
+                                        <span class="badge-role-admin font-mono font-bold">
+                                            {{ g.letter_grade|default:"B" }} ({{ g.grade_point|default:"3.0" }})
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="td-enterprise text-center text-gray-400 py-6">
+                                        No course evaluation records found for current semester.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Advising & Support Feed (1 Col) -->
+                <div class="card-enterprise p-6 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                        <div>
+                            <h3 class="text-base font-extrabold text-[#0F172A]">Advising Alerts</h3>
+                            <p class="text-xs text-gray-400">Notices from faculty & advisors.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        {% for a in alerts %}
+                        <div class="p-3 rounded-2xl bg-gray-50 border border-gray-100 flex items-start gap-3">
+                            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs shrink-0 mt-0.5 {% if a.severity == 'critical' %}bg-rose-500 text-white{% else %}bg-indigo-500 text-white{% endif %}">
+                                <i class="fa-solid fa-bell"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-bold text-gray-900">{{ a.alert_type|default:"Academic Notice" }}</p>
+                                <p class="text-[11px] text-gray-500 line-clamp-3 mt-0.5">{{ a.message }}</p>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="p-6 text-center text-gray-400 space-y-2">
+                            <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center text-base">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                            <p class="text-xs font-semibold text-gray-700">Good Standing</p>
+                            <p class="text-[11px] text-gray-400">No active academic advising warnings on file.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+{% endblock %}

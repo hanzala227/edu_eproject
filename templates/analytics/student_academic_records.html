@@ -1,0 +1,157 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Portal — Academic Records</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex min-h-screen">
+
+  <!-- Sidebar (Preserved Teammate UI) -->
+  {% include 'includes/student_sidebar.html' %}
+
+  <!-- Main Content -->
+  <main class="flex-1 md:ml-64 p-6 lg:p-8 space-y-6">
+
+    <!-- Header & Semester Dropdown -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">Academic Records & Grade Book</h2>
+        <p class="text-sm text-slate-500">Click any course row to inspect quizzes, midterms, and assignment marks.</p>
+      </div>
+      <select id="semesterSelect" onchange="renderGrades()" class="bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        {% for sem_key, sem_label in sem_names.items %}
+        <option value="{{ sem_key }}">{{ sem_label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Semester Summary Strip -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 uppercase">Semester GPA (SGPA)</p>
+        <p id="sgpaDisplay" class="text-2xl font-bold text-indigo-600 mt-1">3.82</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 uppercase">Cumulative GPA (CGPA)</p>
+        <p class="text-2xl font-bold text-slate-900 mt-1">{{ cgpa|floatformat:2 }}</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 uppercase">Semester Credits</p>
+        <p id="creditsDisplay" class="text-2xl font-bold text-slate-900 mt-1">16 Credits</p>
+      </div>
+    </div>
+
+    <!-- Grade Book Table -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+              <th class="py-4 px-6">Course Code</th>
+              <th class="py-4 px-6">Course Title</th>
+              <th class="py-4 px-6">Credits</th>
+              <th class="py-4 px-6">Total Marks</th>
+              <th class="py-4 px-6">Grade</th>
+              <th class="py-4 px-6 text-right">Details</th>
+            </tr>
+          </thead>
+          <tbody id="gradesTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Exam Breakdown Modal -->
+  <div id="breakdownModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 id="modalCourseTitle" class="font-bold text-lg text-slate-900">Course Breakdown</h3>
+          <p id="modalInstructor" class="text-xs text-slate-500">Instructor</p>
+        </div>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="modalContent" class="space-y-3 text-sm"></div>
+
+      <div class="pt-3 border-t border-slate-100 flex justify-end">
+        <button onclick="closeModal()" class="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-xl hover:bg-indigo-700">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // Dynamic Academic Data from MongoDB Atlas
+    const academicData = {{ academic_data_json|safe }};
+
+    function renderGrades() {
+      const sem = document.getElementById('semesterSelect').value;
+      const data = academicData[sem] || academicData['fall2026'];
+      if (!data) return;
+
+      document.getElementById('sgpaDisplay').textContent = data.sgpa;
+      document.getElementById('creditsDisplay').textContent = data.credits;
+
+      const tbody = document.getElementById('gradesTableBody');
+      tbody.innerHTML = '';
+
+      if (!data.courses || data.courses.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400 text-xs">No course records found for this term.</td></tr>`;
+        return;
+      }
+
+      data.courses.forEach((course, idx) => {
+        const badgeColor = (course.grade && course.grade.startsWith('A')) ? 'bg-emerald-50 text-emerald-700' : 'bg-indigo-50 text-indigo-700';
+        tbody.innerHTML += `
+          <tr onclick="openModal('${sem}', ${idx})" class="hover:bg-indigo-50/40 cursor-pointer transition">
+            <td class="py-4 px-6 font-semibold text-indigo-600">${course.code}</td>
+            <td class="py-4 px-6 font-medium text-slate-900">${course.title}</td>
+            <td class="py-4 px-6 text-slate-600">${course.credits}</td>
+            <td class="py-4 px-6 font-medium text-slate-800">${course.total}</td>
+            <td class="py-4 px-6"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeColor}">${course.grade}</span></td>
+            <td class="py-4 px-6 text-right text-indigo-600 font-medium text-xs">View Breakdown →</td>
+          </tr>
+        `;
+      });
+    }
+
+    function openModal(sem, idx) {
+      const course = (academicData[sem] || academicData['fall2026']).courses[idx];
+      if (!course) return;
+
+      document.getElementById('modalCourseTitle').textContent = `${course.code}: ${course.title}`;
+      document.getElementById('modalInstructor').textContent = `Instructor: ${course.instructor} • Final Grade: ${course.grade}`;
+      
+      const content = document.getElementById('modalContent');
+      content.innerHTML = (course.breakdown || []).map(b => `
+        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+          <span class="font-medium text-slate-700">${b.item}</span>
+          <span class="font-bold text-slate-900">${b.score}</span>
+        </div>
+      `).join('');
+
+      const modal = document.getElementById('breakdownModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('breakdownModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    renderGrades();
+  </script>
+</body>
+</html>

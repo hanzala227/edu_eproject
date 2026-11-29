@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Macro Retention & Cohort Analytics • EduPredict AI{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    <div class="app-frame">
+        {% include 'includes/sidebar.html' %}
+
+        <!-- Scrollable Main Canvas -->
+        <main class="app-main-canvas">
+            
+            <!-- Header Bar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h2 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">
+                            Macro Retention & Cohort Intelligence
+                        </h2>
+                        <span class="text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 px-2.5 py-0.5 rounded-full">
+                            Institutional Research
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1 font-medium">
+                        Big data retention analytics across academic faculties, historical survival rates, and machine learning calibrated risk frontiers.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <a href="{% url 'analyst_reports' %}" class="btn-primary-enterprise">
+                        <i class="fa-solid fa-file-export text-xs"></i>
+                        <span>Export Analytical Data</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- KPI Scorecards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Overall Retention Rate</span>
+                        <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-percent"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-emerald-600 mt-2">{{ kpis.overall_retention }}%</p>
+                    <span class="text-[11px] text-gray-400 font-medium">Safe & Medium cohorts</span>
+                </div>
+
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Total Active Cohort</span>
+                        <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-[#0F172A] mt-2">{{ kpis.total_students }}</p>
+                    <span class="text-[11px] text-indigo-600 font-medium">{{ kpis.total_departments }} Departments</span>
+                </div>
+
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Critical Hazard Population</span>
+                        <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-rose-600 mt-2">{{ kpis.critical_risk }}</p>
+                    <span class="text-[11px] text-rose-600 font-medium">Requires immediate intervention</span>
+                </div>
+
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">High Risk Watchlist</span>
+                        <div class="w-8 h-8 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-orange-600 mt-2">{{ kpis.high_risk }}</p>
+                    <span class="text-[11px] text-orange-600 font-medium">Marginal academic standing</span>
+                </div>
+            </div>
+
+            <!-- Visual Charts Row: Department Retention Bar Chart & Risk Distribution Pie -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Department Retention Chart (2 Cols) -->
+                <div class="lg:col-span-2 card-enterprise p-6 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                        <div>
+                            <h3 class="text-base font-extrabold text-[#0F172A]">Departmental Retention Index</h3>
+                            <p class="text-xs text-gray-400">Survival rate benchmark comparison across colleges.</p>
+                        </div>
+                        <span class="text-[10px] font-mono font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded">Target: 90%+</span>
+                    </div>
+
+                    <div class="h-64 relative">
+                        <canvas id="deptRetentionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Risk Distribution Doughnut (1 Col) -->
+                <div class="card-enterprise p-6 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                        <div>
+                            <h3 class="text-base font-extrabold text-[#0F172A]">Cohort Hazard Mix</h3>
+                            <p class="text-xs text-gray-400">Institutional risk tiering.</p>
+                        </div>
+                    </div>
+
+                    <div class="h-64 relative flex items-center justify-center">
+                        <canvas id="riskDoughnutChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Departmental Breakdown Table -->
+            <div class="card-enterprise p-6 space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                    <div>
+                        <h3 class="text-base font-extrabold text-[#0F172A]">Faculty & Department Performance Metrics</h3>
+                        <p class="text-xs text-gray-400">Aggregated directly from student records in MongoDB Atlas.</p>
+                    </div>
+                </div>
+
+                <div class="table-container-enterprise">
+                    <table class="table-enterprise">
+                        <thead>
+                            <tr>
+                                <th class="th-enterprise">Department / Program</th>
+                                <th class="th-enterprise text-center">Enrolled Students</th>
+                                <th class="th-enterprise text-center">At-Risk Count</th>
+                                <th class="th-enterprise text-center">Average CGPA</th>
+                                <th class="th-enterprise text-center">Avg Attendance</th>
+                                <th class="th-enterprise text-right">Retention Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in department_breakdown %}
+                            <tr class="tr-enterprise">
+                                <td class="td-enterprise font-bold text-[#0F172A]">
+                                    <i class="fa-solid fa-building-columns text-indigo-500 mr-2"></i>{{ d.name }}
+                                </td>
+                                <td class="td-enterprise text-center font-mono font-semibold text-gray-700">
+                                    {{ d.total_students }}
+                                </td>
+                                <td class="td-enterprise text-center font-mono font-bold text-rose-600">
+                                    {{ d.at_risk_count }}
+                                </td>
+                                <td class="td-enterprise text-center font-mono font-bold text-indigo-600">
+                                    {{ d.avg_cgpa }}
+                                </td>
+                                <td class="td-enterprise text-center font-mono text-gray-600">
+                                    {{ d.avg_attendance }}%
+                                </td>
+                                <td class="td-enterprise text-right">
+                                    <div class="flex items-center justify-end gap-2">
+                                        <span class="font-mono font-extrabold text-xs {% if d.retention_rate >= 85 %}text-emerald-600{% else %}text-amber-600{% endif %}">
+                                            {{ d.retention_rate }}%
+                                        </span>
+                                        <div class="w-16 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                                            <div class="h-full rounded-full {% if d.retention_rate >= 85 %}bg-emerald-500{% else %}bg-amber-500{% endif %}" style="width: {{ d.retention_rate }}%;"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="td-enterprise text-center text-gray-400 py-6">
+                                    No departmental data found.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Department Retention Bar Chart
+        const deptCtx = document.getElementById('deptRetentionChart');
+        if (deptCtx) {
+            new Chart(deptCtx.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: [{% for d in department_breakdown %}'{{ d.name }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+                    datasets: [{
+                        label: 'Retention %',
+                        data: [{% for d in department_breakdown %}{{ d.retention_rate }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                        backgroundColor: '#4F46E5',
+                        borderRadius: 8,
+                        barThickness: 28,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { min: 50, max: 100, grid: { color: 'rgba(226, 232, 240, 0.6)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // Risk Doughnut Chart
+        const riskCtx = document.getElementById('riskDoughnutChart');
+        if (riskCtx) {
+            new Chart(riskCtx.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Low Risk', 'Medium Risk', 'High Risk', 'Critical Risk'],
+                    datasets: [{
+                        data: [
+                            {{ risk_distribution.low }},
+                            {{ risk_distribution.medium }},
+                            {{ risk_distribution.high }},
+                            {{ risk_distribution.critical }}
+                        ],
+                        backgroundColor: ['#10B981', '#F59E0B', '#F97316', '#F43F5E'],
+                        borderWidth: 0,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

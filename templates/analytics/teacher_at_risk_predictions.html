@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ML At-Risk Inferences & Interventions • EduPredict AI{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    <div class="app-frame">
+        {% include 'includes/sidebar.html' %}
+
+        <!-- Scrollable Main Canvas -->
+        <main class="app-main-canvas">
+            
+            <!-- Header Bar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h2 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">
+                            Machine Learning Retention Risk Registry
+                        </h2>
+                        <span class="text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">
+                            HistGradientBoosting v2.4
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1 font-medium">
+                        Algorithmic dropout hazard probabilities, projected GPA trajectories, and faculty intervention tracking.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-gray-400 font-medium">Risk Filter:</span>
+                    <select id="risk-filter" onchange="filterRiskTable()" class="select-enterprise text-xs">
+                        <option value="all">All Tiers</option>
+                        <option value="Critical">Critical Risk</option>
+                        <option value="High">High Risk</option>
+                        <option value="Medium">Medium Risk</option>
+                        <option value="Low">Low Risk</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Predictions Table Card -->
+            <div class="card-enterprise p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-100">
+                    <div>
+                        <h3 class="text-base font-extrabold text-[#0F172A]">Student Risk Classifications</h3>
+                        <p class="text-xs text-gray-400">Classified using 28 Big Data feature vectors.</p>
+                    </div>
+                    <div class="relative w-64">
+                        <input
+                            type="text"
+                            id="risk-search"
+                            onkeyup="filterRiskTable()"
+                            placeholder="Filter by name or ID..."
+                            class="input-enterprise text-xs"
+                        />
+                    </div>
+                </div>
+
+                <div class="table-container-enterprise">
+                    <table class="table-enterprise">
+                        <thead>
+                            <tr>
+                                <th class="th-enterprise">Learner</th>
+                                <th class="th-enterprise">Program & Sem</th>
+                                <th class="th-enterprise">Current CGPA</th>
+                                <th class="th-enterprise">Attendance</th>
+                                <th class="th-enterprise">Risk Tier</th>
+                                <th class="th-enterprise">Dropout Hazard</th>
+                                <th class="th-enterprise">Predicted CGPA</th>
+                                <th class="th-enterprise text-right">Faculty Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="risk-table-body">
+                            {% for p in predictions %}
+                            <tr class="tr-enterprise pred-row" data-risk="{{ p.risk_level }}">
+                                <td class="td-enterprise">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-8 h-8 rounded-xl bg-gray-100 text-gray-700 flex items-center justify-center font-bold text-xs shrink-0">
+                                            {{ p.student_id|slice:"-2:" }}
+                                        </div>
+                                        <div>
+                                            <p class="font-bold text-[#0F172A]">{{ p.student_id }}</p>
+                                            {% if p.is_anomaly %}
+                                            <span class="badge-tier-anomaly">Anomaly</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="td-enterprise text-gray-600 font-medium">
+                                    {{ p.program }} • Sem {{ p.semester }}
+                                </td>
+                                <td class="td-enterprise font-mono font-bold text-[#0F172A]">
+                                    {{ p.cgpa }}
+                                </td>
+                                <td class="td-enterprise font-mono text-gray-600">
+                                    {{ p.attendance_rate }}%
+                                </td>
+                                <td class="td-enterprise">
+                                    {% if p.risk_level == 'Critical' %}
+                                    <span class="badge-tier-critical"><i class="fa-solid fa-triangle-exclamation"></i> Critical</span>
+                                    {% elif p.risk_level == 'High' %}
+                                    <span class="badge-tier-high"><i class="fa-solid fa-circle-exclamation"></i> High</span>
+                                    {% elif p.risk_level == 'Medium' %}
+                                    <span class="badge-tier-medium">Medium</span>
+                                    {% else %}
+                                    <span class="badge-tier-low"><i class="fa-solid fa-shield-check"></i> Low</span>
+                                    {% endif %}
+                                </td>
+                                <td class="td-enterprise">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-mono font-extrabold text-xs {% if p.prob_pct >= 50 %}text-rose-600{% elif p.prob_pct >= 25 %}text-orange-500{% else %}text-emerald-600{% endif %}">
+                                            {{ p.prob_pct }}%
+                                        </span>
+                                        <div class="w-16 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                                            <div class="h-full rounded-full {% if p.prob_pct >= 50 %}bg-rose-500{% elif p.prob_pct >= 25 %}bg-orange-500{% else %}bg-emerald-500{% endif %}" style="width: {{ p.prob_pct }}%;"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="td-enterprise font-mono font-bold text-indigo-600">
+                                    {{ p.predicted_next_cgpa }}
+                                </td>
+                                <td class="td-enterprise text-right">
+                                    <button
+                                        onclick="openInterveneModal('{{ p.student_id }}', '{{ p.risk_level }}', {{ p.prob_pct }})"
+                                        class="btn-primary-enterprise py-1 px-3 text-xs">
+                                        <i class="fa-solid fa-paper-plane text-[10px]"></i>
+                                        <span>Intervene</span>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" class="td-enterprise text-center text-gray-400 py-8">
+                                    No risk inferences available in MongoDB.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- Intervention Modal -->
+<div id="intervene-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog-enterprise">
+        <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+            <div>
+                <h3 class="text-base font-extrabold text-[#0F172A]">Dispatch Academic Advising Intervention</h3>
+                <p class="text-xs text-gray-400" id="intervene-subtitle">Send structured counseling recommendation to student.</p>
+            </div>
+            <button onclick="closeInterveneModal()" class="text-gray-400 hover:text-gray-600 text-sm">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form id="intervene-form" onsubmit="handleDispatchIntervene(event)" class="space-y-4">
+            <input type="hidden" id="intervene-student-id">
+
+            <div>
+                <label class="form-label-enterprise">Intervention Type</label>
+                <select id="intervene-type" class="select-enterprise">
+                    <option value="attendance_advisory">Attendance Warning & Counseling Referral</option>
+                    <option value="academic_tutoring">Remedial Peer Tutoring Assignment</option>
+                    <option value="midterm_conference">Mandatory Faculty One-on-One Conference</option>
+                    <option value="financial_advising">Financial Aid / Dean's Office Consultation</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="form-label-enterprise">Counseling Note & Instructions</label>
+                <textarea
+                    id="intervene-note"
+                    required
+                    placeholder="Enter actionable guidance for the student and student support officers..."
+                    class="textarea-enterprise"></textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
+                <button type="button" onclick="closeInterveneModal()" class="btn-secondary-enterprise">Cancel</button>
+                <button type="submit" id="intervene-btn" class="btn-primary-enterprise">
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                    <span>Dispatch Intervention</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openInterveneModal(studentId, riskLevel, prob) {
+        document.getElementById('intervene-student-id').value = studentId;
+        document.getElementById('intervene-subtitle').innerText = `Target: Student ${studentId} • Risk Tier: ${riskLevel} (${prob}% hazard)`;
+        document.getElementById('intervene-note').value = `Faculty counseling triggered due to ${riskLevel} retention risk level. Recommended attendance reinforcement and office hours attendance.`;
+        document.getElementById('intervene-modal').classList.remove('hidden');
+    }
+
+    function closeInterveneModal() {
+        document.getElementById('intervene-modal').classList.add('hidden');
+    }
+
+    function filterRiskTable() {
+        const risk = document.getElementById('risk-filter').value;
+        const search = document.getElementById('risk-search').value.toLowerCase();
+        const rows = document.querySelectorAll('.pred-row');
+
+        rows.forEach(r => {
+            const matchesRisk = (risk === 'all' || r.dataset.risk === risk);
+            const matchesSearch = r.innerText.toLowerCase().includes(search);
+            r.style.display = (matchesRisk && matchesSearch) ? '' : 'none';
+        });
+    }
+
+    async function handleDispatchIntervene(e) {
+        e.preventDefault();
+        const studentId = document.getElementById('intervene-student-id').value;
+        const note = document.getElementById('intervene-note').value;
+
+        const btn = document.getElementById('intervene-btn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i> Dispatching...';
+
+        const form = new FormData();
+        form.append('student_id', studentId);
+        form.append('note', note);
+
+        try {
+            const res = await fetch("{% url 'api_teacher_intervene' %}", { method: 'POST', body: form });
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message, 'success', 'Intervention Dispatched');
+                closeInterveneModal();
+            } else {
+                showToast(data.error || 'Failed to dispatch', 'error');
+            }
+        } catch(err) {
+            showToast('Network error while dispatching intervention', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane text-xs"></i> Dispatch Intervention';
+        }
+    }
+</script>
+{% endblock %}

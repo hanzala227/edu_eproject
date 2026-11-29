@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Analytical Reports & Data Export Center • EduPredict AI{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    <div class="app-frame">
+        {% include 'includes/sidebar.html' %}
+
+        <!-- Scrollable Main Canvas -->
+        <main class="app-main-canvas">
+            
+            <!-- Header Bar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h2 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">
+                            Analytical Data Export & Report Center
+                        </h2>
+                        <span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full">
+                            Streaming CSV Engine
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1 font-medium">
+                        Export structured institutional datasets directly from MongoDB Atlas into standard CSV/Excel format for Tableau, PowerBI, and compliance reporting.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Export Feeds Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Report 1: Student Predictions & Hazard Tiers -->
+                <div class="card-enterprise p-6 space-y-4 flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shadow-lg shadow-indigo-600/10">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-extrabold text-[#0F172A]">Student Feature Vectors & ML Inferences</h3>
+                            <p class="text-xs text-gray-400 mt-1">
+                                Full cohort census containing student demographics, CGPA, attendance rate, LMS velocity, dropout probability %, risk tier, and anomaly status.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 pt-1 text-xs text-gray-500 font-mono">
+                            <span>Records Available: <strong class="text-indigo-600">{{ counts.predictions }}</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-gray-100">
+                        <a href="{% url 'api_export_csv' %}?type=students_predictions" onclick="showToast('Exporting student predictions CSV...', 'info', 'Export Started')" class="btn-primary-enterprise w-full justify-center">
+                            <i class="fa-solid fa-file-csv text-xs"></i>
+                            <span>Download Full Predictions CSV</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Report 2: At-Risk & Faculty Interventions -->
+                <div class="card-enterprise p-6 space-y-4 flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl shadow-lg shadow-rose-600/10">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-extrabold text-[#0F172A]">Early Warning & Interventions Log</h3>
+                            <p class="text-xs text-gray-400 mt-1">
+                                Audit ledger of all triggered retention warnings, severity tiers, faculty counseling notes, and resolution timestamps.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 pt-1 text-xs text-gray-500 font-mono">
+                            <span>Active & Resolved Alerts: <strong class="text-rose-600">{{ counts.alerts }}</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-gray-100">
+                        <a href="{% url 'api_export_csv' %}?type=at_risk_interventions" onclick="showToast('Exporting interventions audit log...', 'info', 'Export Started')" class="btn-primary-enterprise w-full justify-center">
+                            <i class="fa-solid fa-file-csv text-xs"></i>
+                            <span>Download Interventions CSV</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Report 3: Course Demand & Section Forecasting -->
+                <div class="card-enterprise p-6 space-y-4 flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl shadow-lg shadow-sky-600/10">
+                            <i class="fa-solid fa-cubes"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-extrabold text-[#0F172A]">Course Capacity & Demand Projections</h3>
+                            <p class="text-xs text-gray-400 mt-1">
+                                Next-term curriculum section forecasting, capacity utilization rates, and department-level section recommendations.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 pt-1 text-xs text-gray-500 font-mono">
+                            <span>Subject Offerings Evaluated</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-gray-100">
+                        <a href="{% url 'api_export_csv' %}?type=course_demand" onclick="showToast('Exporting course demand forecast...', 'info', 'Export Started')" class="btn-primary-enterprise w-full justify-center">
+                            <i class="fa-solid fa-file-csv text-xs"></i>
+                            <span>Download Demand Projections CSV</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Report 4: Continuous Exam Gradebook Ledger -->
+                <div class="card-enterprise p-6 space-y-4 flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-lg shadow-emerald-600/10">
+                            <i class="fa-solid fa-book"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-extrabold text-[#0F172A]">Academic Assessment & Exam Ledger</h3>
+                            <p class="text-xs text-gray-400 mt-1">
+                                Granular breakdown of individual exam scores (Quiz, Assignment, Midterm, Final), letter grades, and grade points across all courses.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 pt-1 text-xs text-gray-500 font-mono">
+                            <span>Assessment Records: <strong class="text-emerald-600">{{ counts.records }}</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-gray-100">
+                        <a href="{% url 'api_export_csv' %}?type=academic_records" onclick="showToast('Exporting assessment gradebook ledger...', 'info', 'Export Started')" class="btn-primary-enterprise w-full justify-center">
+                            <i class="fa-solid fa-file-csv text-xs"></i>
+                            <span>Download Academic Ledger CSV</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+{% endblock %}

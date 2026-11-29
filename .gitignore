@@ -4,5 +4,28 @@ venv/
 __pycache__/
 *.so
 .Python
+.Rhistory
 
+# Django
+*.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
 
+# Environment Variables & Secrets
+.env
+.env.*
+!.env.example
+
+# Archives & Temporary Assets
+*.zip
+*.log
+.DS_Store
+doc_assets/
+docs_screenshots/
+
+# Model artifacts (keep trained saved_models tracked)
+*.pkl
+*.joblib
+!ml_engine/saved_models/*.joblib
+!ml_engine/saved_models/*.json

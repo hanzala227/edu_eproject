@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Academic Advising & Counseling Tickets • EduPredict AI{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    <div class="app-frame">
+        {% include 'includes/sidebar.html' %}
+
+        <!-- Scrollable Main Canvas -->
+        <main class="app-main-canvas">
+            
+            <!-- Header Bar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h2 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">
+                            Academic Advising & Support Desk
+                        </h2>
+                        <span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full">
+                            Student Care Team
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1 font-medium">
+                        Student: <span class="font-bold text-[#0F172A]">{{ student.full_name }}</span> ({{ student.student_id }}). Submit academic counseling requests, tutoring applications, or course withdrawal advisement.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="openTicketModal()" class="btn-primary-enterprise">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span>New Advising Ticket</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tickets List Card -->
+            <div class="card-enterprise p-6 space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                    <div>
+                        <h3 class="text-base font-extrabold text-[#0F172A]">My Support & Advising History</h3>
+                        <p class="text-xs text-gray-400">Track responses and counselor interventions directly from MongoDB.</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    {% for t in tickets %}
+                    <div class="p-4 rounded-2xl bg-gray-50/80 border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3 min-w-0 flex-1">
+                            <div class="w-9 h-9 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm shrink-0 mt-0.5">
+                                <i class="fa-solid fa-comments"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <p class="text-xs font-bold text-gray-900">{{ t.subject }}</p>
+                                    <span class="text-[10px] font-mono text-gray-400 font-bold">#{{ t.ticket_id }}</span>
+                                    <span class="badge-role-admin text-[10px]">{{ t.category }}</span>
+                                </div>
+                                <p class="text-xs text-gray-600 mt-1 leading-normal">{{ t.message }}</p>
+                                <p class="text-[10px] text-gray-400 mt-1">Assigned: {{ t.assigned_to|default:"Academic Counselor" }} • Submitted: {{ t.created_at_str }}</p>
+                            </div>
+                        </div>
+
+                        <div class="shrink-0 self-end sm:self-center">
+                            {% if t.status == 'resolved' %}
+                            <span class="badge-status-resolved">
+                                <i class="fa-solid fa-check"></i> Resolved
+                            </span>
+                            {% else %}
+                            <span class="badge-status-open">
+                                <i class="fa-solid fa-clock"></i> In Progress
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="p-8 text-center text-gray-400">
+                        <i class="fa-regular fa-comment-dots text-2xl mb-2 text-gray-300"></i>
+                        <p class="text-xs">No advising tickets filed yet. Click 'New Advising Ticket' if you need academic assistance.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- New Ticket Modal -->
+<div id="ticket-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog-enterprise">
+        <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+            <div>
+                <h3 class="text-base font-extrabold text-[#0F172A]">Request Academic Advising</h3>
+                <p class="text-xs text-gray-400">Your ticket will be routed to the department counseling officer.</p>
+            </div>
+            <button onclick="closeTicketModal()" class="text-gray-400 hover:text-gray-600 text-sm">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form id="ticket-form" onsubmit="handleTicketSubmit(event)" class="space-y-4">
+            <div>
+                <label class="form-label-enterprise">Advising Category</label>
+                <select id="ticket-category" class="select-enterprise">
+                    <option value="Academic Counseling">Academic Counseling & GPA Remediation</option>
+                    <option value="Attendance Appeal">Attendance Shortage Appeal</option>
+                    <option value="Course Registration">Course Add/Drop Advisement</option>
+                    <option value="Tutoring Request">Peer Tutoring & Lab Support</option>
+                    <option value="Financial Aid">Financial Aid Consultation</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="form-label-enterprise">Subject Line</label>
+                <input type="text" id="ticket-subject" required placeholder="e.g. Guidance on improving Algorithms GPA" class="input-enterprise">
+            </div>
+
+            <div>
+                <label class="form-label-enterprise">Detailed Message</label>
+                <textarea
+                    id="ticket-message"
+                    required
+                    placeholder="Describe your current academic challenges or questions..."
+                    class="textarea-enterprise"></textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
+                <button type="button" onclick="closeTicketModal()" class="btn-secondary-enterprise">Cancel</button>
+                <button type="submit" id="ticket-submit-btn" class="btn-primary-enterprise">
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                    <span>Submit Request</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openTicketModal() {
+        document.getElementById('ticket-modal').classList.remove('hidden');
+    }
+
+    function closeTicketModal() {
+        document.getElementById('ticket-modal').classList.add('hidden');
+        document.getElementById('ticket-form').reset();
+    }
+
+    async function handleTicketSubmit(e) {
+        e.preventDefault();
+        const btn = document.getElementById('ticket-submit-btn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i> Submitting...';
+
+        const form = new FormData();
+        form.append('category', document.getElementById('ticket-category').value);
+        form.append('subject', document.getElementById('ticket-subject').value);
+        form.append('message', document.getElementById('ticket-message').value);
+
+        try {
+            const res = await fetch("{% url 'api_submit_ticket' %}", { method: 'POST', body: form });
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message, 'success', 'Ticket Created');
+                closeTicketModal();
+                setTimeout(() => window.location.reload(), 1000);
+            } else {
+                showToast(data.error || 'Failed to submit', 'error');
+            }
+        } catch(err) {
+            showToast('Network error while submitting ticket', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane text-xs"></i> Submit Request';
+        }
+    }
+</script>
+{% endblock %}

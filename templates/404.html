@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}404 • Page Not Found | EduPredict AI{% endblock %}
+
+{% block content %}
+<div class="app-shell flex items-center justify-center">
+    <div class="card-enterprise max-w-md w-full p-8 text-center space-y-5">
+        <div class="w-16 h-16 rounded-3xl bg-rose-50 text-rose-500 mx-auto flex items-center justify-center text-2xl font-bold shadow-lg shadow-rose-500/10">
+            <i class="fa-solid fa-compass-drafting"></i>
+        </div>
+        <div>
+            <h1 class="text-3xl font-extrabold text-[#0F172A] tracking-tight">404</h1>
+            <p class="text-sm font-bold text-gray-700 mt-1">Resource Not Found</p>
+            <p class="text-xs text-gray-500 mt-2">
+                The analytical view or endpoint you requested is not present in the current cluster routing.
+            </p>
+        </div>
+        <div class="pt-2">
+            <a href="{% url 'root' %}" class="btn-primary-enterprise w-full justify-center">
+                <i class="fa-solid fa-arrow-left text-xs"></i>
+                <span>Return to Central Command</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

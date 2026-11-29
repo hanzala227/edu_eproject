@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Live Gradebook & Evaluation • EduPredict AI{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    <div class="app-frame">
+        {% include 'includes/sidebar.html' %}
+
+        <!-- Scrollable Main Canvas -->
+        <main class="app-main-canvas">
+            
+            <!-- Header Bar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h2 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">
+                            Continuous Academic Evaluation & Gradebook
+                        </h2>
+                        <span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full">
+                            Dynamic MongoDB Sync
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1 font-medium">
+                        Enter assessment scores in real time. The system automatically calculates weighted semester grade points and updates student feature vectors.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <span class="text-xs text-gray-500 font-medium">Total Entries: <strong class="text-[#0F172A]">{{ total_records }}</strong></span>
+                </div>
+            </div>
+
+            <!-- Gradebook Table Card -->
+            <div class="card-enterprise p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-100">
+                    <div>
+                        <h3 class="text-base font-extrabold text-[#0F172A]">Classroom Grade Matrix</h3>
+                        <p class="text-xs text-gray-400">Formula: Quiz (15%) + Assignment (15%) + Midterm (30%) + Final (40%).</p>
+                    </div>
+                    <div class="relative w-64">
+                        <input
+                            type="text"
+                            id="grade-search"
+                            onkeyup="filterGradeTable()"
+                            placeholder="Search by student or course..."
+                            class="input-enterprise text-xs"
+                        />
+                    </div>
+                </div>
+
+                <div class="table-container-enterprise">
+                    <table class="table-enterprise" id="grade-table">
+                        <thead>
+                            <tr>
+                                <th class="th-enterprise">Learner</th>
+                                <th class="th-enterprise">Course</th>
+                                <th class="th-enterprise text-center">Quiz (15)</th>
+                                <th class="th-enterprise text-center">Assign (15)</th>
+                                <th class="th-enterprise text-center">Mid (30)</th>
+                                <th class="th-enterprise text-center">Final (40)</th>
+                                <th class="th-enterprise text-center">Total %</th>
+                                <th class="th-enterprise text-center">Grade</th>
+                                <th class="th-enterprise text-center">GP</th>
+                                <th class="th-enterprise text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in records %}
+                            <tr class="tr-enterprise grade-row" id="row-{{ r.student_id }}-{{ r.course_code }}">
+                                <td class="td-enterprise">
+                                    <p class="font-bold text-[#0F172A]">{{ r.student_name }}</p>
+                                    <span class="text-[11px] font-mono text-gray-400">{{ r.student_id }}</span>
+                                </td>
+                                <td class="td-enterprise">
+                                    <span class="font-bold text-indigo-600 font-mono text-xs">{{ r.course_code }}</span>
+                                    <p class="text-[10px] text-gray-400 truncate max-w-[140px]">{{ r.course_name }}</p>
+                                </td>
+                                <td class="td-enterprise text-center font-mono text-gray-700 font-semibold" id="quiz-{{ r.student_id }}-{{ r.course_code }}">
+                                    {{ r.quiz_score }}
+                                </td>
+                                <td class="td-enterprise text-center font-mono text-gray-700 font-semibold" id="assign-{{ r.student_id }}-{{ r.course_code }}">
+                                    {{ r.assignment_score }}
+                                </td>
+                                <td class="td-enterprise text-center font-mono text-gray-700 font-semibold" id="mid-{{ r.student_id }}-{{ r.course_code }}">
+                                    {{ r.midterm_score }}
+                                </td>
+                                <td class="td-enterprise text-center font-mono text-gray-700 font-semibold" id="final-{{ r.student_id }}-{{ r.course_code }}">
+                                    {{ r.final_score }}
+                                </td>
+                                <td class="td-enterprise text-center font-mono font-bold text-[#0F172A]" id="total-{{ r.student_id }}-{{ r.course_code }}">
+                                    {{ r.total_score }}%
+                                </td>
+                                <td class="td-enterprise text-center" id="letter-{{ r.student_id }}-{{ r.course_code }}">
+                                    <span class="badge-role-admin font-mono font-bold">
+                                        {{ r.letter_grade|default:"B" }}
+                                    </span>
+                                </td>
+                                <td class="td-enterprise text-center font-mono font-extrabold text-emerald-600" id="gp-{{ r.student_id }}-{{ r.course_code }}">
+                                    {{ r.grade_point|default:"3.0" }}
+                                </td>
+                                <td class="td-enterprise text-right">
+                                    <button
+                                        onclick="openGradeModal('{{ r.student_id }}', '{{ r.student_name }}', '{{ r.course_code }}', {{ r.quiz_score }}, {{ r.assignment_score }}, {{ r.midterm_score }}, {{ r.final_score }})"
+                                        class="btn-secondary-enterprise py-1 px-3 text-xs">
+                                        <i class="fa-solid fa-pen text-[10px] text-indigo-500"></i>
+                                        <span>Update</span>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="10" class="td-enterprise text-center text-gray-400 py-8">
+                                    No academic records loaded for this section.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- Grade Edit Modal -->
+<div id="grade-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog-enterprise">
+        <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+            <div>
+                <h3 class="text-base font-extrabold text-[#0F172A]" id="modal-title">Record Assessment Scores</h3>
+                <p class="text-xs text-gray-400" id="modal-subtitle">Auto-calculates grade point & syncs to MongoDB.</p>
+            </div>
+            <button onclick="closeGradeModal()" class="text-gray-400 hover:text-gray-600 text-sm">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form id="grade-form" onsubmit="handleSaveGrade(event)" class="space-y-4">
+            <input type="hidden" id="edit-student-id">
+            <input type="hidden" id="edit-course-code">
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="form-label-enterprise">Quiz (Max 15)</label>
+                    <input type="number" id="edit-quiz" min="0" max="15" step="0.5" required class="input-enterprise">
+                </div>
+                <div>
+                    <label class="form-label-enterprise">Assignment (Max 15)</label>
+                    <input type="number" id="edit-assign" min="0" max="15" step="0.5" required class="input-enterprise">
+                </div>
+                <div>
+                    <label class="form-label-enterprise">Midterm Exam (Max 30)</label>
+                    <input type="number" id="edit-mid" min="0" max="30" step="0.5" required class="input-enterprise">
+                </div>
+                <div>
+                    <label class="form-label-enterprise">Final Exam (Max 40)</label>
+                    <input type="number" id="edit-final" min="0" max="40" step="0.5" required class="input-enterprise">
+                </div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-900 flex items-center justify-between">
+                <span>Weighted Total:</span>
+                <strong id="live-total-preview" class="text-sm font-bold text-indigo-700">0.0%</strong>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
+                <button type="button" onclick="closeGradeModal()" class="btn-secondary-enterprise">Cancel</button>
+                <button type="submit" id="save-btn" class="btn-primary-enterprise">
+                    <i class="fa-solid fa-floppy-disk text-xs"></i>
+                    <span>Save & Recalculate</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openGradeModal(studentId, name, courseCode, quiz, assign, mid, final) {
+        document.getElementById('edit-student-id').value = studentId;
+        document.getElementById('edit-course-code').value = courseCode;
+        document.getElementById('edit-quiz').value = quiz;
+        document.getElementById('edit-assign').value = assign;
+        document.getElementById('edit-mid').value = mid;
+        document.getElementById('edit-final').value = final;
+
+        document.getElementById('modal-title').innerText = `Update Grades: ${name}`;
+        document.getElementById('modal-subtitle').innerText = `Course: ${courseCode} • Student ID: ${studentId}`;
+
+        updatePreview();
+        document.getElementById('grade-modal').classList.remove('hidden');
+    }
+
+    function closeGradeModal() {
+        document.getElementById('grade-modal').classList.add('hidden');
+    }
+
+    function updatePreview() {
+        const q = parseFloat(document.getElementById('edit-quiz').value) || 0;
+        const a = parseFloat(document.getElementById('edit-assign').value) || 0;
+        const m = parseFloat(document.getElementById('edit-mid').value) || 0;
+        const f = parseFloat(document.getElementById('edit-final').value) || 0;
+        const total = (q + a + m + f).toFixed(1);
+        document.getElementById('live-total-preview').innerText = `${total}%`;
+    }
+
+    document.getElementById('edit-quiz').addEventListener('input', updatePreview);
+    document.getElementById('edit-assign').addEventListener('input', updatePreview);
+    document.getElementById('edit-mid').addEventListener('input', updatePreview);
+    document.getElementById('edit-final').addEventListener('input', updatePreview);
+
+    function filterGradeTable() {
+        const q = document.getElementById('grade-search').value.toLowerCase();
+        const rows = document.querySelectorAll('.grade-row');
+        rows.forEach(r => {
+            const text = r.innerText.toLowerCase();
+            r.style.display = text.includes(q) ? '' : 'none';
+        });
+    }
+
+    async function handleSaveGrade(e) {
+        e.preventDefault();
+        const studentId = document.getElementById('edit-student-id').value;
+        const courseCode = document.getElementById('edit-course-code').value;
+        const quiz = document.getElementById('edit-quiz').value;
+        const assign = document.getElementById('edit-assign').value;
+        const mid = document.getElementById('edit-mid').value;
+        const final = document.getElementById('edit-final').value;
+
+        const btn = document.getElementById('save-btn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i> Saving...';
+
+        const form = new FormData();
+        form.append('student_id', studentId);
+        form.append('course_code', courseCode);
+        form.append('quiz_score', quiz);
+        form.append('assignment_score', assign);
+        form.append('midterm_score', mid);
+        form.append('final_score', final);
+
+        try {
+            const res = await fetch("{% url 'api_update_grades' %}", { method: 'POST', body: form });
+            const data = await res.json();
+            if (data.success) {
+                // Update table values instantly in DOM
+                const rowKey = `${studentId}-${courseCode}`;
+                document.getElementById(`quiz-${rowKey}`).innerText = quiz;
+                document.getElementById(`assign-${rowKey}`).innerText = assign;
+                document.getElementById(`mid-${rowKey}`).innerText = mid;
+                document.getElementById(`final-${rowKey}`).innerText = final;
+                document.getElementById(`total-${rowKey}`).innerText = `${data.total_score}%`;
+                document.getElementById(`letter-${rowKey}`).innerHTML = `<span class="badge-role-admin font-mono font-bold">${data.letter_grade}</span>`;
+                document.getElementById(`gp-${rowKey}`).innerText = data.grade_point;
+
+                showToast(data.message, 'success', 'Grade Synchronized');
+                closeGradeModal();
+            } else {
+                showToast(data.error || 'Failed to update scores', 'error', 'Error');
+            }
+        } catch(err) {
+            showToast('Network error while saving grade', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-floppy-disk text-xs"></i> Save & Recalculate';
+        }
+    }
+</script>
+{% endblock %}

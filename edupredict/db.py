@@ -35,6 +35,7 @@ COLL_LMS_ACTIVITY = 'lms_activity'
 COLL_PREDICTIONS = 'predictions'
 COLL_ALERTS = 'alerts'
 COLL_COURSES = 'courses'
+COLL_COURSE_DEMAND = 'course_demand'
 COLL_FEEDBACK = 'feedback'
 COLL_SYSTEM_LOGS = 'system_logs'
 

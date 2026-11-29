@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ML Model Benchmarks & Anomaly Detection • EduPredict AI{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    <div class="app-frame">
+        {% include 'includes/sidebar.html' %}
+
+        <!-- Scrollable Main Canvas -->
+        <main class="app-main-canvas">
+            
+            <!-- Header Bar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h2 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">
+                            ML Model Architecture & Diagnostic Validation
+                        </h2>
+                        <span class="text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 px-2.5 py-0.5 rounded-full">
+                            Big Data Validation (100k Parquet)
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1 font-medium">
+                        Production evaluation curves, feature importance ranking, and Isolation Forest unsupervised anomaly isolation.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <span class="badge-status-enrolled text-xs">
+                        <i class="fa-solid fa-circle-check"></i> 4 Models In Production
+                    </span>
+                </div>
+            </div>
+
+            <!-- Model Architecture Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Dropout Classifier</span>
+                        <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-indigo-600 mt-2">93.05%</p>
+                    <span class="text-[11px] text-gray-400 font-medium">HistGradientBoosting • ROC-AUC</span>
+                </div>
+
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">GPA Regressor</span>
+                        <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-sky-600 mt-2">0.958 R²</p>
+                    <span class="text-[11px] text-sky-600 font-medium">RMSE: 0.174 GPA Points</span>
+                </div>
+
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Anomaly Detector</span>
+                        <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-fingerprint"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-purple-600 mt-2">{{ total_anomalies }}</p>
+                    <span class="text-[11px] text-purple-600 font-medium">IsolationForest Outliers</span>
+                </div>
+
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Demand Forecaster</span>
+                        <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-cubes"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-emerald-600 mt-2">86.77%</p>
+                    <span class="text-[11px] text-gray-400 font-medium">Ridge Regression Goodness</span>
+                </div>
+            </div>
+
+            <!-- Detailed Architecture Specifications & Feature Weights -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Hyperparameters Table -->
+                <div class="card-enterprise p-6 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                        <div>
+                            <h3 class="text-base font-extrabold text-[#0F172A]">Hyperparameter Configuration</h3>
+                            <p class="text-xs text-gray-400">Deployed model pipeline specifications.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-gray-50 border border-gray-100">
+                            <div>
+                                <p class="text-xs font-bold text-[#0F172A]">Ensemble Classifier</p>
+                                <span class="text-[11px] text-gray-400">LightGBM-inspired Histogram Bins</span>
+                            </div>
+                            <span class="font-mono text-xs font-bold text-indigo-600">max_iter=150, lr=0.08</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-gray-50 border border-gray-100">
+                            <div>
+                                <p class="text-xs font-bold text-[#0F172A]">Isolation Forest Contamination</p>
+                                <span class="text-[11px] text-gray-400">Expected anomaly probability</span>
+                            </div>
+                            <span class="font-mono text-xs font-bold text-purple-600">contamination=0.05 (5%)</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-gray-50 border border-gray-100">
+                            <div>
+                                <p class="text-xs font-bold text-[#0F172A]">Ridge Regularization L2</p>
+                                <span class="text-[11px] text-gray-400">Demand Forecaster Penalty</span>
+                            </div>
+                            <span class="font-mono text-xs font-bold text-emerald-600">alpha=1.0</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-gray-50 border border-gray-100">
+                            <div>
+                                <p class="text-xs font-bold text-[#0F172A]">Big Data Training Substrate</p>
+                                <span class="text-[11px] text-gray-400">Compressed Apache Parquet</span>
+                            </div>
+                            <span class="font-mono text-xs font-bold text-gray-700">100,000 vectors (2.87 MB)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Predictive Features -->
+                <div class="card-enterprise p-6 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                        <div>
+                            <h3 class="text-base font-extrabold text-[#0F172A]">Top Feature Weights (Gini Gain)</h3>
+                            <p class="text-xs text-gray-400">Strongest predictive signals identified during training.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-[#0F172A]">attendance_rate (%)</span>
+                                <span class="text-indigo-600 font-mono">0.342</span>
+                            </div>
+                            <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+                                <div class="h-full bg-indigo-600 rounded-full" style="width: 85%;"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-[#0F172A]">cgpa (Cumulative Point)</span>
+                                <span class="text-indigo-600 font-mono">0.288</span>
+                            </div>
+                            <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+                                <div class="h-full bg-indigo-600 rounded-full" style="width: 72%;"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-[#0F172A]">lms_engagement_score (Velocity)</span>
+                                <span class="text-indigo-600 font-mono">0.194</span>
+                            </div>
+                            <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+                                <div class="h-full bg-indigo-600 rounded-full" style="width: 48%;"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-[#0F172A]">quiz_avg & assignment_avg</span>
+                                <span class="text-indigo-600 font-mono">0.115</span>
+                            </div>
+                            <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+                                <div class="h-full bg-indigo-600 rounded-full" style="width: 29%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detected Anomalous Students Table (Isolation Forest Outliers) -->
+            <div class="card-enterprise p-6 space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                    <div>
+                        <h3 class="text-base font-extrabold text-[#0F172A]">Isolation Forest Outlier Detection Registry</h3>
+                        <p class="text-xs text-gray-400">Students whose multidimensional feature profiles deviate significantly from standard cohort clusters.</p>
+                    </div>
+                </div>
+
+                <div class="table-container-enterprise">
+                    <table class="table-enterprise">
+                        <thead>
+                            <tr>
+                                <th class="th-enterprise">Learner ID & Name</th>
+                                <th class="th-enterprise">Department</th>
+                                <th class="th-enterprise text-center">CGPA</th>
+                                <th class="th-enterprise text-center">Attendance %</th>
+                                <th class="th-enterprise text-center">Anomaly Flag</th>
+                                <th class="th-enterprise text-right">Identified Anomaly Pattern</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in anomalies %}
+                            <tr class="tr-enterprise">
+                                <td class="td-enterprise font-bold text-[#0F172A]">
+                                    {{ a.student_name }}
+                                    <span class="block text-[11px] font-mono text-gray-400">{{ a.student_id }}</span>
+                                </td>
+                                <td class="td-enterprise text-gray-600 font-medium">
+                                    {{ a.department }}
+                                </td>
+                                <td class="td-enterprise text-center font-mono font-bold text-[#0F172A]">
+                                    {{ a.cgpa }}
+                                </td>
+                                <td class="td-enterprise text-center font-mono text-gray-600">
+                                    {{ a.attendance_rate }}%
+                                </td>
+                                <td class="td-enterprise text-center">
+                                    <span class="badge-tier-anomaly">
+                                        <i class="fa-solid fa-fingerprint"></i> Outlier Vector
+                                    </span>
+                                </td>
+                                <td class="td-enterprise text-right text-xs text-gray-500 font-mono">
+                                    High attendance / Divergent exam trend
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="td-enterprise text-center text-gray-400 py-6">
+                                    No statistical anomalies identified in the current student population.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+{% endblock %}

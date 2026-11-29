@@ -1,16 +1,25 @@
-asgiref==3.13.0
-cloudpickle==3.1.2
-Django==6.1.3
-dnspython==2.9.2
-joblib==1.6.0
-narwhals==2.28.0
-numpy==2.5.4
-pandas==3.1.1
-pymongo==4.19.0
-python-dateutil==4.0.0
-python-dotenv==1.2.4
-scikit-learn==1.9.1
-scipy==1.18.1
-sqlparse==0.6.1
-threadpoolctl==3.8.0
-tzdata==2026.6
+# ==============================================================================
+# EduPredict AI Platform - Universal Requirements (Production & Cross-Platform)
+# Compatible with Python 3.9, 3.10, 3.11, 3.12, 3.13 on Windows, Linux, and macOS
+# ==============================================================================
+
+# Core Web Framework
+Django>=4.2.0,<7.0.0
+asgiref>=3.7.0
+sqlparse>=0.4.4
+gunicorn>=21.2.0
+whitenoise>=6.6.0
+
+# MongoDB Atlas Cloud Database Driver & Configuration
+pymongo>=4.5.0,<5.0.0
+dnspython>=2.3.0,<3.0.0
+python-dotenv>=1.0.0
+certifi>=2023.7.22
+
+# Machine Learning & Data Processing (Standard Binary Wheels Available for all OS)
+numpy>=1.24.0,<3.0.0
+pandas>=2.0.0,<4.0.0
+scipy>=1.10.0,<2.0.0
+scikit-learn>=1.3.0,<2.0.0
+joblib>=1.3.0
+threadpoolctl>=3.1.0

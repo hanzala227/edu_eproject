@@ -1,0 +1,158 @@
+{% load static %}
+<aside class="app-sidebar">
+    <div class="space-y-5">
+        <!-- Brand Lockup -->
+        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-2xl bg-indigo-600 flex items-center justify-center text-white font-black text-lg shadow-md shadow-indigo-600/30 shrink-0">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div class="min-w-0">
+                    <span class="text-sm font-extrabold tracking-tight text-white flex items-center gap-1.5">
+                        EduPredict <span class="text-[9px] uppercase tracking-wider bg-indigo-500/20 text-indigo-400 px-1.5 py-0.5 rounded-full font-bold">PRO</span>
+                    </span>
+                    <p class="text-[10px] text-slate-400 font-semibold tracking-wider uppercase truncate">Enterprise Intelligence</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Role Badge Header -->
+        <div class="px-1 flex items-center justify-between">
+            <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Portal Navigation</span>
+            <span class="badge-role-{{ user.role|default:'student' }} uppercase text-[9px] font-bold">
+                {{ user.role|default:'student' }}
+            </span>
+        </div>
+
+        <!-- Dynamic Navigation Links by Role -->
+        <nav class="space-y-1">
+            {% if user.role == 'admin' %}
+            <a href="{% url 'admin_dashboard' %}" class="w-full text-xs font-semibold rounded-xl px-3.5 py-2.5 flex items-center gap-3 transition {% if request.path == '/dashboard/' %}nav-pill-active{% else %}nav-pill-inactive hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-chart-pie text-sm shrink-0"></i>
+                <span>Executive Command</span>
+            </a>
+            <a href="{% url 'admin_users' %}" class="w-full text-xs font-semibold rounded-xl px-3.5 py-2.5 flex items-center gap-3 transition {% if request.path == '/admin/users/' %}nav-pill-active{% else %}nav-pill-inactive hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-users-gear text-sm shrink-0"></i>
+                <span>User Management</span>
+            </a>
+            <a href="{% url 'admin_ingestion' %}" class="w-full text-xs font-semibold rounded-xl px-3.5 py-2.5 flex items-center gap-3 transition {% if request.path == '/admin/ingestion/' %}nav-pill-active{% else %}nav-pill-inactive hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-cloud-arrow-up text-sm shrink-0"></i>
+                <span>Data Ingestion</span>
+            </a>
+            <a href="{% url 'admin_system_health' %}" class="w-full text-xs font-semibold rounded-xl px-3.5 py-2.5 flex items-center gap-3 transition {% if request.path == '/admin/system/' %}nav-pill-active{% else %}nav-pill-inactive hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-server text-sm shrink-0"></i>
+                <span>Atlas & System Health</span>
+            </a>
+
+            <!-- Quick Cross-Portal Switch for Admin -->
+            <div class="pt-2 border-t border-slate-800">
+                <p class="text-[9px] font-bold text-slate-500 uppercase tracking-widest px-3 mb-1">Role Portals</p>
+                <a href="{% url 'teacher_dashboard' %}" class="w-full text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl px-3.5 py-2 flex items-center gap-3 transition">
+                    <i class="fa-solid fa-chalkboard-user text-xs text-sky-400"></i>
+                    <span>Teacher Portal</span>
+                </a>
+                <a href="{% url 'analyst_dashboard' %}" class="w-full text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl px-3.5 py-2 flex items-center gap-3 transition">
+                    <i class="fa-solid fa-chart-line text-xs text-purple-400"></i>
+                    <span>Analyst Portal</span>
+                </a>
+                <a href="{% url 'student_dashboard' %}" class="w-full text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl px-3.5 py-2 flex items-center gap-3 transition">
+                    <i class="fa-solid fa-user-graduate text-xs text-emerald-400"></i>
+                    <span>Student Portal</span>
+                </a>
+            </div>
+
+            {% elif user.role == 'teacher' %}
+            <a href="{% url 'teacher_dashboard' %}" class="w-full text-xs font-semibold rounded-xl px-3.5 py-2.5 flex items-center gap-3 transition {% if request.path == '/teacher/dashboard/' %}nav-pill-active{% else %}nav-pill-inactive hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-gauge text-sm shrink-0"></i>
+                <span>Classroom Overview</span>
+            </a>
+            <a href="{% url 'teacher_students' %}" class="w-full text-xs font-semibold rounded-xl px-3.5 py-2.5 flex items-center gap-3 transition {% if request.path == '/teacher/students/' %}nav-pill-active{% else %}nav-pill-inactive hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-users text-sm shrink-0"></i>
+                <span>Student Gradebook</span>
+            </a>
+            <a href="{% url 'teacher_predictions' %}" class="w-full text-xs font-semibold rounded-xl px-3.5 py-2.5 flex items-center gap-3 transition {% if request.path == '/teacher/predictions/' %}nav-pill-active{% else %}nav-pill-inactive hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-triangle-exclamation text-sm shrink-0"></i>
+                <span>At-Risk Predictions</span>
+            </a>
+            <a href="{% url 'teacher_alerts' %}" class="w-full text-xs font-semibold rounded-xl px-3.5 py-2.5 flex items-center justify-between transition {% if request.path == '/teacher/alerts/' %}nav-pill-active{% else %}nav-pill-inactive hover:bg-slate-800 hover:text-white{% endif %}">
+                <span class="flex items-center gap-3">
+                    <i class="fa-regular fa-bell text-sm shrink-0"></i>
+                    <span>Early Warnings</span>
+                </span>
+            </a>
+            <a href="{% url 'teacher_tickets' %}" class="w-full text-xs font-semibold rounded-xl px-3.5 py-2.5 flex items-center justify-between transition {% if request.path == '/teacher/tickets/' %}nav-pill-active{% else %}nav-pill-inactive hover:bg-slate-800 hover:text-white{% endif %}">
+                <span class="flex items-center gap-3">
+                    <i class="fa-solid fa-headset text-sm shrink-0"></i>
+                    <span>Advising Tickets</span>
+                </span>
+            </a>
+
+            {% elif user.role == 'student' %}
+            <a href="{% url 'student_dashboard' %}" class="w-full text-xs font-semibold rounded-xl px-3.5 py-2.5 flex items-center gap-3 transition {% if request.path == '/student/dashboard/' %}nav-pill-active{% else %}nav-pill-inactive hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-graduation-cap text-sm shrink-0"></i>
+                <span>My Dashboard</span>
+            </a>
+            <a href="{% url 'student_records' %}" class="w-full text-xs font-semibold rounded-xl px-3.5 py-2.5 flex items-center gap-3 transition {% if request.path == '/student/records/' %}nav-pill-active{% else %}nav-pill-inactive hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-award text-sm shrink-0"></i>
+                <span>Academic Records</span>
+            </a>
+            <a href="{% url 'student_attendance' %}" class="w-full text-xs font-semibold rounded-xl px-3.5 py-2.5 flex items-center gap-3 transition {% if request.path == '/student/attendance/' %}nav-pill-active{% else %}nav-pill-inactive hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-calendar-check text-sm shrink-0"></i>
+                <span>Attendance Log</span>
+            </a>
+            <a href="{% url 'student_support' %}" class="w-full text-xs font-semibold rounded-xl px-3.5 py-2.5 flex items-center gap-3 transition {% if request.path == '/student/support/' %}nav-pill-active{% else %}nav-pill-inactive hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-headset text-sm shrink-0"></i>
+                <span>Advising & Support</span>
+            </a>
+
+            {% elif user.role == 'analyst' %}
+            <a href="{% url 'analyst_dashboard' %}" class="w-full text-xs font-semibold rounded-xl px-3.5 py-2.5 flex items-center gap-3 transition {% if request.path == '/analyst/dashboard/' %}nav-pill-active{% else %}nav-pill-inactive hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-chart-column text-sm shrink-0"></i>
+                <span>Macro Retention</span>
+            </a>
+            <a href="{% url 'analyst_models' %}" class="w-full text-xs font-semibold rounded-xl px-3.5 py-2.5 flex items-center gap-3 transition {% if request.path == '/analyst/models/' %}nav-pill-active{% else %}nav-pill-inactive hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-brain text-sm shrink-0"></i>
+                <span>ML Model Metrics</span>
+            </a>
+            <a href="{% url 'analyst_demand' %}" class="w-full text-xs font-semibold rounded-xl px-3.5 py-2.5 flex items-center gap-3 transition {% if request.path == '/analyst/demand/' %}nav-pill-active{% else %}nav-pill-inactive hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-layer-group text-sm shrink-0"></i>
+                <span>Course Demand</span>
+            </a>
+            <a href="{% url 'analyst_reports' %}" class="w-full text-xs font-semibold rounded-xl px-3.5 py-2.5 flex items-center gap-3 transition {% if request.path == '/analyst/reports/' %}nav-pill-active{% else %}nav-pill-inactive hover:bg-slate-800 hover:text-white{% endif %}">
+                <i class="fa-solid fa-file-export text-sm shrink-0"></i>
+                <span>Reports & Exports</span>
+            </a>
+            {% endif %}
+        </nav>
+    </div>
+
+    <!-- Bottom User Profile & Status Card -->
+    <div class="space-y-3 pt-3 border-t border-slate-800 mt-4">
+        <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700/60 space-y-1">
+            <div class="flex items-center justify-between">
+                <p class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Atlas Cluster</p>
+                <span class="flex items-center gap-1.5 text-[10px] text-emerald-400 font-bold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Live
+                </span>
+            </div>
+            <p class="text-xs font-bold text-white">HistGradientBoosting</p>
+            <p class="text-[10px] text-slate-400">93.05% ROC-AUC • 100k records</p>
+        </div>
+
+        <!-- User profile & Logout -->
+        <div class="flex items-center justify-between px-2 pt-1">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-full bg-indigo-600/30 border border-indigo-500/40 flex items-center justify-center text-indigo-300 font-bold text-xs shrink-0">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-white truncate leading-tight">{{ user.full_name|default:user.username }}</p>
+                    <span class="text-[9px] text-indigo-400 font-mono uppercase">{{ user.role|default:'User' }}</span>
+                </div>
+            </div>
+            <a href="{% url 'logout' %}" class="text-slate-400 hover:text-rose-400 p-1.5 rounded-lg hover:bg-slate-800 transition" title="Sign Out">
+                <i class="fa-solid fa-right-from-bracket text-xs"></i>
+            </a>
+        </div>
+    </div>
+</aside>

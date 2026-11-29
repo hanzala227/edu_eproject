@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Course Demand & Section Planning • EduPredict AI{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    <div class="app-frame">
+        {% include 'includes/sidebar.html' %}
+
+        <!-- Scrollable Main Canvas -->
+        <main class="app-main-canvas">
+            
+            <!-- Header Bar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h2 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">
+                            Course Demand Forecasting & Section Allocation
+                        </h2>
+                        <span class="text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-0.5 rounded-full">
+                            Ridge Forecaster • Fall 2026
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1 font-medium">
+                        Predict registration volume based on curriculum prerequisites, student grade velocity, and historical seat capacity.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <span class="text-xs text-gray-400 font-medium">Aggregate Utilization:</span>
+                    <span class="text-xl font-black text-indigo-600">{{ metrics.utilization_rate }}%</span>
+                </div>
+            </div>
+
+            <!-- Demand Metrics Scorecards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Catalog Offerings</span>
+                        <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-book-open"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-[#0F172A] mt-2">{{ metrics.total_courses }}</p>
+                    <span class="text-[11px] text-gray-400 font-medium">Active subject codes</span>
+                </div>
+
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Institutional Capacity</span>
+                        <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-chair"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-sky-600 mt-2">{{ metrics.total_capacity }}</p>
+                    <span class="text-[11px] text-sky-600 font-medium">Available classroom seats</span>
+                </div>
+
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Projected Registrations</span>
+                        <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-users-viewfinder"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-emerald-600 mt-2">{{ metrics.total_projected }}</p>
+                    <span class="text-[11px] text-emerald-600 font-medium">ML forecasted enrollments</span>
+                </div>
+
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Surplus Demand Alerts</span>
+                        <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-rose-600 mt-2">{{ metrics.surplus_courses }}</p>
+                    <span class="text-[11px] text-rose-600 font-medium">Requires section expansions</span>
+                </div>
+            </div>
+
+            <!-- Course Demand Planning Table -->
+            <div class="card-enterprise p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-100">
+                    <div>
+                        <h3 class="text-base font-extrabold text-[#0F172A]">Next Term Section Allocation Matrix</h3>
+                        <p class="text-xs text-gray-400">Classroom capacity versus ML predicted registrations.</p>
+                    </div>
+                </div>
+
+                <div class="table-container-enterprise">
+                    <table class="table-enterprise">
+                        <thead>
+                            <tr>
+                                <th class="th-enterprise">Course Name & Code</th>
+                                <th class="th-enterprise">Department</th>
+                                <th class="th-enterprise text-center">Seat Capacity</th>
+                                <th class="th-enterprise text-center">ML Projected Demand</th>
+                                <th class="th-enterprise text-center">Recommended Sections</th>
+                                <th class="th-enterprise text-center">Demand Ratio</th>
+                                <th class="th-enterprise text-right">Capacity Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in demand_records %}
+                            <tr class="tr-enterprise">
+                                <td class="td-enterprise">
+                                    <p class="font-bold text-[#0F172A]">{{ c.course_name }}</p>
+                                    <span class="text-[11px] font-mono text-indigo-600 font-bold">{{ c.course_code }}</span>
+                                </td>
+                                <td class="td-enterprise text-gray-600 font-medium">
+                                    {{ c.department }}
+                                </td>
+                                <td class="td-enterprise text-center font-mono font-bold text-gray-700">
+                                    {{ c.current_capacity }} seats
+                                </td>
+                                <td class="td-enterprise text-center font-mono font-extrabold text-indigo-600">
+                                    {{ c.projected_enrollment }}
+                                </td>
+                                <td class="td-enterprise text-center font-mono font-bold text-sky-700">
+                                    <span class="bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-0.5 rounded-full text-xs">
+                                        {{ c.predicted_sections_needed }} Sections
+                                    </span>
+                                </td>
+                                <td class="td-enterprise text-center">
+                                    <div class="w-28 mx-auto bg-gray-100 h-2 rounded-full overflow-hidden">
+                                        <div class="h-full rounded-full {% if c.projected_enrollment > c.current_capacity %}bg-rose-500{% else %}bg-emerald-500{% endif %}" style="width: {% widthratio c.projected_enrollment c.current_capacity 100 %}%;"></div>
+                                    </div>
+                                </td>
+                                <td class="td-enterprise text-right">
+                                    {% if c.projected_enrollment > c.current_capacity %}
+                                    <span class="badge-tier-critical">
+                                        <i class="fa-solid fa-arrow-trend-up"></i> Deficit / Expand
+                                    </span>
+                                    {% else %}
+                                    <span class="badge-status-resolved">
+                                        <i class="fa-solid fa-check"></i> Balanced
+                                    </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="td-enterprise text-center text-gray-400 py-6">
+                                    No course demand projections located.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+{% endblock %}

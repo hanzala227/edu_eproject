@@ -1,0 +1,302 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}User Management & Access Control • EduPredict AI{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+    <div class="app-frame">
+        {% include 'includes/sidebar.html' %}
+
+        <!-- Scrollable Main Canvas -->
+        <main class="app-main-canvas">
+            
+            <!-- Header Bar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h2 class="text-2xl font-extrabold text-[#0F172A] tracking-tight">
+                            Identity & Access Management (RBAC)
+                        </h2>
+                        <span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full">
+                            MongoDB Atlas Auth
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1 font-medium">
+                        Manage administrative credentials, academic faculty, research analysts, and student directory.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="openModal()" class="btn-primary-enterprise">
+                        <i class="fa-solid fa-user-plus text-xs"></i>
+                        <span>Provision New User</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Metric Scorecards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Total Active Users</span>
+                        <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-[#0F172A] mt-2">{{ total_users }}</p>
+                    <span class="text-[11px] text-gray-400 font-medium">Synced across Atlas cluster</span>
+                </div>
+
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Faculty & Teachers</span>
+                        <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-[#0F172A] mt-2">{{ teacher_count }}</p>
+                    <span class="text-[11px] text-sky-600 font-medium">Academic instructors</span>
+                </div>
+
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Students</span>
+                        <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-[#0F172A] mt-2">{{ student_count }}</p>
+                    <span class="text-[11px] text-emerald-600 font-medium">Enrolled learners</span>
+                </div>
+
+                <div class="metric-card-enterprise">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Institutional Analysts</span>
+                        <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-black text-[#0F172A] mt-2">{{ analyst_count }}</p>
+                    <span class="text-[11px] text-purple-600 font-medium">Data & Retention Officers</span>
+                </div>
+            </div>
+
+            <!-- Users Directory Table -->
+            <div class="card-enterprise p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-100">
+                    <div>
+                        <h3 class="text-base font-extrabold text-[#0F172A]">Platform Users Registry</h3>
+                        <p class="text-xs text-gray-400">Authenticated accounts stored with PBKDF2/SHA256 password hashing.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-gray-400 font-medium">Filter Role:</span>
+                        <select id="role-filter" onchange="filterUsers()" class="select-enterprise text-xs">
+                            <option value="all">All Roles</option>
+                            <option value="admin">Administrator</option>
+                            <option value="teacher">Teacher / Faculty</option>
+                            <option value="student">Student</option>
+                            <option value="analyst">Data Analyst</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-container-enterprise">
+                    <table class="table-enterprise">
+                        <thead>
+                            <tr>
+                                <th class="th-enterprise">User Identity</th>
+                                <th class="th-enterprise">Assigned Role</th>
+                                <th class="th-enterprise">Department</th>
+                                <th class="th-enterprise">Provisioned Date</th>
+                                <th class="th-enterprise text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-rows">
+                            {% for u in users %}
+                            <tr class="tr-enterprise user-row" data-role="{{ u.role }}">
+                                <td class="td-enterprise">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-xl bg-gray-100 text-gray-700 flex items-center justify-center font-bold text-xs shrink-0">
+                                            {{ u.username|slice:":2"|upper }}
+                                        </div>
+                                        <div>
+                                            <p class="font-bold text-[#0F172A]">{{ u.full_name|default:u.username }}</p>
+                                            <p class="text-[11px] text-gray-400 font-mono">{{ u.email|default:u.username }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="td-enterprise">
+                                    <span class="badge-role-{{ u.role }} uppercase">
+                                        {{ u.role }}
+                                    </span>
+                                </td>
+                                <td class="td-enterprise text-gray-600 font-medium">
+                                    {{ u.department|default:"Institutional" }}
+                                </td>
+                                <td class="td-enterprise text-gray-400 text-xs font-mono">
+                                    {{ u.created_at_str }}
+                                </td>
+                                <td class="td-enterprise text-right">
+                                    {% if u.username != user.username %}
+                                    <button onclick="deleteUser('{{ u.username }}')" class="btn-danger-enterprise">
+                                        <i class="fa-regular fa-trash-can text-xs"></i>
+                                        <span>Revoke</span>
+                                    </button>
+                                    {% else %}
+                                    <span class="text-[10px] text-gray-400 font-semibold italic">Current Session</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="td-enterprise text-center text-gray-400 py-8">
+                                    No user accounts located in collection 'users'.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- Add User Modal -->
+<div id="add-user-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog-enterprise">
+        <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+            <div>
+                <h3 class="text-base font-extrabold text-[#0F172A]">Provision New User Account</h3>
+                <p class="text-xs text-gray-400">Creates an encrypted credential in MongoDB Atlas.</p>
+            </div>
+            <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-sm">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form id="create-user-form" onsubmit="handleCreateUser(event)" class="space-y-4">
+            <div>
+                <label class="form-label-enterprise">Username</label>
+                <input type="text" id="username" required placeholder="e.g. prof_johnson" class="input-enterprise">
+            </div>
+
+            <div>
+                <label class="form-label-enterprise">Full Name</label>
+                <input type="text" id="full_name" required placeholder="e.g. Dr. Robert Johnson" class="input-enterprise">
+            </div>
+
+            <div>
+                <label class="form-label-enterprise">Email Address</label>
+                <input type="email" id="email" required placeholder="johnson@edupredict.edu" class="input-enterprise">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="form-label-enterprise">System Role</label>
+                    <select id="role" class="select-enterprise">
+                        <option value="student">Student</option>
+                        <option value="teacher">Teacher / Faculty</option>
+                        <option value="analyst">Data Analyst</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label-enterprise">Department</label>
+                    <input type="text" id="department" placeholder="Computer Science" class="input-enterprise">
+                </div>
+            </div>
+
+            <div>
+                <label class="form-label-enterprise">Password</label>
+                <input type="password" id="password" required placeholder="••••••••••••" class="input-enterprise">
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
+                <button type="button" onclick="closeModal()" class="btn-secondary-enterprise">Cancel</button>
+                <button type="submit" id="submit-btn" class="btn-primary-enterprise">
+                    <i class="fa-solid fa-check text-xs"></i>
+                    <span>Create Account</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openModal() {
+        document.getElementById('add-user-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+        document.getElementById('add-user-modal').classList.add('hidden');
+        document.getElementById('create-user-form').reset();
+    }
+
+    function filterUsers() {
+        const selected = document.getElementById('role-filter').value;
+        const rows = document.querySelectorAll('.user-row');
+        rows.forEach(r => {
+            if (selected === 'all' || r.dataset.role === selected) {
+                r.style.display = '';
+            } else {
+                r.style.display = 'none';
+            }
+        });
+    }
+
+    async function handleCreateUser(e) {
+        e.preventDefault();
+        const submitBtn = document.getElementById('submit-btn');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i> Provisioning...';
+
+        const form = new FormData();
+        form.append('username', document.getElementById('username').value);
+        form.append('full_name', document.getElementById('full_name').value);
+        form.append('email', document.getElementById('email').value);
+        form.append('role', document.getElementById('role').value);
+        form.append('department', document.getElementById('department').value);
+        form.append('password', document.getElementById('password').value);
+
+        try {
+            const res = await fetch("{% url 'api_admin_add_user' %}", { method: 'POST', body: form });
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message, 'success', 'User Provisioned');
+                closeModal();
+                setTimeout(() => window.location.reload(), 1000);
+            } else {
+                showToast(data.error || 'Failed to create user', 'error', 'Provisioning Error');
+            }
+        } catch (err) {
+            showToast('Network error during account creation', 'error');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fa-solid fa-check text-xs"></i> Create Account';
+        }
+    }
+
+    async function deleteUser(username) {
+        if (!confirm(`Are you sure you want to revoke access for user '${username}'?`)) return;
+
+        const form = new FormData();
+        form.append('username', username);
+
+        try {
+            const res = await fetch("{% url 'api_admin_delete_user' %}", { method: 'POST', body: form });
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message, 'success', 'Access Revoked');
+                setTimeout(() => window.location.reload(), 900);
+            } else {
+                showToast(data.error || 'Failed to delete user', 'error');
+            }
+        } catch (err) {
+            showToast('Network error while deleting account', 'error');
+        }
+    }
+</script>
+{% endblock %}

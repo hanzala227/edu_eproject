@@ -1,0 +1,156 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Portal — Attendance Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex min-h-screen">
+
+  <!-- Sidebar (Preserved Teammate UI) -->
+  {% include 'includes/student_sidebar.html' %}
+
+  <!-- Main Content -->
+  <main class="flex-1 md:ml-64 p-6 lg:p-8 space-y-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">Subject-Wise Attendance Tracker</h2>
+        <p class="text-sm text-slate-500">Minimum 75% attendance is mandatory to sit in Final Examinations.</p>
+      </div>
+      <button onclick="resetSim()" class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition shadow-sm">
+        Reset Simulator
+      </button>
+    </div>
+
+    <!-- Policy Alert Banner -->
+    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+      <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+      <div class="text-sm text-amber-900">
+        <span class="font-bold">Attention Needed in {{ borderline_subject.code }} ({{ borderline_subject.name }}):</span> Your attendance is currently <span class="font-bold">{{ borderline_subject.pct }}%</span>. Missing 1 more lecture will drop you below the 75% exam eligibility threshold.
+      </div>
+    </div>
+
+    <!-- Subject Attendance Cards -->
+    <div id="subjectsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+    <!-- Attendance Log -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-slate-900">Recent Class Attendance Log</h3>
+        <select id="logFilter" onchange="renderLog()" class="border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="ALL">All Statuses</option>
+          <option value="Present">Present Only</option>
+          <option value="Absent">Absent Only</option>
+        </select>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs text-slate-500 uppercase">
+              <th class="py-3 px-4">Date</th>
+              <th class="py-3 px-4">Course</th>
+              <th class="py-3 px-4">Topic</th>
+              <th class="py-3 px-4 text-right">Status</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    lucide.createIcons();
+
+    // Dynamic initial subjects injected from MongoDB Atlas
+    const initialSubjects = {{ initial_subjects_json|safe }};
+    let subjects = JSON.parse(JSON.stringify(initialSubjects));
+
+    // Dynamic attendance logs
+    const logs = {{ logs_json|safe }};
+
+    function simulateMiss(index) {
+      subjects[index].total += 1;
+      renderSubjects();
+    }
+
+    function resetSim() {
+      subjects = JSON.parse(JSON.stringify(initialSubjects));
+      renderSubjects();
+    }
+
+    function renderSubjects() {
+      const grid = document.getElementById('subjectsGrid');
+      grid.innerHTML = '';
+
+      subjects.forEach((sub, i) => {
+        const pct = sub.total > 0 ? ((sub.attended / sub.total) * 100).toFixed(1) : 100.0;
+        const isLow = pct < 75;
+        const isBorderline = pct >= 75 && pct <= 78;
+
+        // Calculate safe leaves remaining before dropping below 75%
+        const safeLeaves = Math.max(0, Math.floor((sub.attended / 0.75) - sub.total));
+
+        const barColor = isLow ? 'bg-rose-500' : (isBorderline ? 'bg-amber-500' : 'bg-emerald-500');
+        const badgeColor = isLow ? 'bg-rose-50 text-rose-700' : (isBorderline ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700');
+
+        grid.innerHTML += `
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-bold text-indigo-600">${sub.code}</span>
+                <h3 class="font-bold text-slate-900">${sub.name}</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeColor}">${pct}%</span>
+            </div>
+
+            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+              <div class="${barColor} h-2.5 rounded-full transition-all" style="width: ${pct}%"></div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+              <span>Attended: <strong class="text-slate-800">${sub.attended} / ${sub.total}</strong> classes</span>
+              <span>Safe Leaves Left: <strong class="text-slate-800">${safeLeaves}</strong></span>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex justify-between items-center">
+              <span class="text-[11px] text-slate-400">What-if simulator:</span>
+              <button onclick="simulateMiss(${i})" class="px-3 py-1 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 rounded-lg text-xs font-semibold transition">
+                +1 Miss Sim
+              </button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function renderLog() {
+      const filter = document.getElementById('logFilter').value;
+      const tbody = document.getElementById('logTableBody');
+      const filtered = filter === 'ALL' ? logs : logs.filter(l => l.status === filter);
+
+      tbody.innerHTML = filtered.map(l => `
+        <tr>
+          <td class="py-3.5 px-4 text-slate-600">${l.date}</td>
+          <td class="py-3.5 px-4 font-semibold text-slate-800">${l.course}</td>
+          <td class="py-3.5 px-4 text-slate-600">${l.topic}</td>
+          <td class="py-3.5 px-4 text-right">
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${l.status === 'Present' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+              ${l.status}
+            </span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    renderSubjects();
+    renderLog();
+  </script>
+</body>
+</html>

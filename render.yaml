@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: edupredict
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn edupredict.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: MONGODB_DB_NAME
+        value: edupredict_db
+      - key: MONGODB_URI
+        sync: false
