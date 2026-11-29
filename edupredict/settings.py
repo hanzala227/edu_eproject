@@ -90,11 +90,19 @@ TEMPLATES = [
 WSGI_APPLICATION = 'edupredict.wsgi.application'
 
 
-# Django Relational Database (Internal sessions / admin / user auth)
+# Session Engine: Signed cookies for 100% Serverless / Vercel compatibility
+SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_AGE = 86400 * 7
+
+# Django Relational Database (Writable /tmp path for Vercel Serverless)
+IS_VERCEL = bool(os.getenv('VERCEL'))
+SQLITE_PATH = Path('/tmp') / 'db.sqlite3' if IS_VERCEL else BASE_DIR / 'db.sqlite3'
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': SQLITE_PATH,
     }
 }
 
