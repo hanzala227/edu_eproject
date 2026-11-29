@@ -29,6 +29,11 @@ if RENDER_EXTERNAL_HOSTNAME:
 CSRF_TRUSTED_ORIGINS = [
     o.strip() for o in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()
 ]
+CSRF_TRUSTED_ORIGINS.extend([
+    'https://*.hf.space',
+    'https://*.onrender.com',
+    'https://*.trycloudflare.com',
+])
 if RENDER_EXTERNAL_HOSTNAME:
     CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_EXTERNAL_HOSTNAME}')
 
