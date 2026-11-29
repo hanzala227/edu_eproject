@@ -20,8 +20,10 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure--l%x$nnvpb+o$1!*lr-
 DEBUG = os.getenv('DEBUG', 'True').lower() in ('true', '1', 'yes')
 
 ALLOWED_HOSTS = [
-    h.strip() for h in os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',') if h.strip()
+    h.strip() for h in os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost,*').split(',') if h.strip()
 ]
+ALLOWED_HOSTS.extend(['.vercel.app', 'localhost', '127.0.0.1', '*'])
+
 RENDER_EXTERNAL_HOSTNAME = os.getenv('RENDER_EXTERNAL_HOSTNAME')
 if RENDER_EXTERNAL_HOSTNAME:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
@@ -33,6 +35,7 @@ CSRF_TRUSTED_ORIGINS.extend([
     'https://*.hf.space',
     'https://*.onrender.com',
     'https://*.trycloudflare.com',
+    'https://*.vercel.app',
 ])
 if RENDER_EXTERNAL_HOSTNAME:
     CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_EXTERNAL_HOSTNAME}')
