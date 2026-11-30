@@ -98,65 +98,69 @@ function AdminDashboardApp() {
 
     // Render Chart.js
     useEffect(() => {
-        if (!data || !chartRef.current || activeTab !== 'overview') return;
+        if (!data || !chartRef.current || activeTab !== 'overview' || typeof Chart === 'undefined') return;
 
-        if (chartInstance.current) {
-            chartInstance.current.destroy();
-        }
+        try {
+            if (chartInstance.current) {
+                chartInstance.current.destroy();
+            }
 
-        const ctx = chartRef.current.getContext('2d');
-        const dist = data.risk_distribution;
+            const ctx = chartRef.current.getContext('2d');
+            const dist = data.risk_distribution || { low: 0, medium: 0, high: 0, critical: 0 };
 
-        chartInstance.current = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: ['Low Risk (Safe)', 'Medium Risk', 'High Risk', 'Critical Risk'],
-                datasets: [{
-                    data: [dist.low, dist.medium, dist.high, dist.critical],
-                    backgroundColor: [
-                        '#10B981', // Emerald
-                        '#F59E0B', // Amber
-                        '#EA580C', // Orange
-                        '#F43F5E'  // Crimson Rose
-                    ],
-                    borderRadius: 14,
-                    borderSkipped: false,
-                    barThickness: 38
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: '#0F172A',
-                        titleFont: { family: 'Plus Jakarta Sans', size: 12, weight: 'bold' },
-                        bodyFont: { family: 'Plus Jakarta Sans', size: 12 },
-                        padding: 12,
-                        cornerRadius: 12,
-                        displayColors: false,
-                        callbacks: {
-                            label: function(ctx) { return ctx.parsed.y + ' Students'; }
+            chartInstance.current = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Low Risk (Safe)', 'Medium Risk', 'High Risk', 'Critical Risk'],
+                    datasets: [{
+                        data: [dist.low, dist.medium, dist.high, dist.critical],
+                        backgroundColor: [
+                            '#10B981', // Emerald
+                            '#F59E0B', // Amber
+                            '#EA580C', // Orange
+                            '#F43F5E'  // Crimson Rose
+                        ],
+                        borderRadius: 14,
+                        borderSkipped: false,
+                        barThickness: 38
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0F172A',
+                            titleFont: { family: 'Plus Jakarta Sans', size: 12, weight: 'bold' },
+                            bodyFont: { family: 'Plus Jakarta Sans', size: 12 },
+                            padding: 12,
+                            cornerRadius: 12,
+                            displayColors: false,
+                            callbacks: {
+                                label: function(ctx) { return ctx.parsed.y + ' Students'; }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 }, color: '#64748B' }
+                        },
+                        y: {
+                            grid: { color: '#F1F5F9' },
+                            ticks: { font: { family: 'Plus Jakarta Sans', size: 11 }, color: '#94A3B8', stepSize: 20 }
                         }
                     }
-                },
-                scales: {
-                    x: {
-                        grid: { display: false },
-                        ticks: { font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 }, color: '#64748B' }
-                    },
-                    y: {
-                        grid: { color: '#F1F5F9' },
-                        ticks: { font: { family: 'Plus Jakarta Sans', size: 11 }, color: '#94A3B8', stepSize: 20 }
-                    }
                 }
-            }
-        });
+            });
+        } catch (err) {
+            console.warn("Chart.js rendering skipped or failed:", err);
+        }
 
         return () => {
             if (chartInstance.current) {
-                chartInstance.current.destroy();
+                try { chartInstance.current.destroy(); } catch (_) {}
             }
         };
     }, [data, activeTab]);
