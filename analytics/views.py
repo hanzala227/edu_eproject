@@ -54,14 +54,14 @@ def api_dashboard_data(request):
     avg_attendance = round(avg_results[0]["avg_attendance"], 1) if avg_results else 82.4
     avg_lms = round(avg_results[0]["avg_lms"], 1) if avg_results else 71.5
 
-    # 2. Risk Distribution
-    critical_count = db[COLL_PREDICTIONS].count_documents({"risk_level": "Critical"})
-    high_count = db[COLL_PREDICTIONS].count_documents({"risk_level": "High"})
-    medium_count = db[COLL_PREDICTIONS].count_documents({"risk_level": "Medium"})
-    low_count = db[COLL_PREDICTIONS].count_documents({"risk_level": "Low"})
+    # 2. All Students Joined with ML Predictions
+    all_predictions = list(db[COLL_PREDICTIONS].find({}, {"_id": 0}))
+    critical_count = sum(1 for p in all_predictions if p.get("risk_level") == "Critical")
+    high_count = sum(1 for p in all_predictions if p.get("risk_level") == "High")
+    medium_count = sum(1 for p in all_predictions if p.get("risk_level") == "Medium")
+    low_count = sum(1 for p in all_predictions if p.get("risk_level") == "Low")
 
-    # 3. All Students Joined with ML Predictions
-    predictions_map = {p["student_id"]: p for p in db[COLL_PREDICTIONS].find({}, {"_id": 0})}
+    predictions_map = {p["student_id"]: p for p in all_predictions if "student_id" in p}
     
     students_cursor = db[COLL_STUDENTS].find({}, {"_id": 0}).limit(120)
     students_list = []

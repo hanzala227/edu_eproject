@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-echo "Building EduPredict static assets for Vercel..."
-python3 -m pip install -r requirements.txt
-python3 manage.py collectstatic --noinput --clear
-echo "Build completed successfully."
+echo "Preparing EduPredict static assets for Vercel..."
+if python3 -c "import django" 2>/dev/null; then
+    python3 manage.py collectstatic --noinput --clear
+fi
+echo "Static build ready."

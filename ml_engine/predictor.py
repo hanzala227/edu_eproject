@@ -33,7 +33,7 @@ class EduPredictMLService:
     def __new__(cls):
         if cls._instance is None:
             cls._instance = super(EduPredictMLService, cls).__new__(cls)
-            cls._instance._load_models()
+            cls._instance.is_ready = False
         return cls._instance
 
     def _load_models(self):
