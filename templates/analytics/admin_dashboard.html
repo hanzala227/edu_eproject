@@ -98,69 +98,65 @@ function AdminDashboardApp() {
 
     // Render Chart.js
     useEffect(() => {
-        if (!data || !chartRef.current || activeTab !== 'overview' || typeof Chart === 'undefined') return;
+        if (!data || !chartRef.current || activeTab !== 'overview') return;
 
-        try {
-            if (chartInstance.current) {
-                chartInstance.current.destroy();
-            }
+        if (chartInstance.current) {
+            chartInstance.current.destroy();
+        }
 
-            const ctx = chartRef.current.getContext('2d');
-            const dist = data.risk_distribution || { low: 0, medium: 0, high: 0, critical: 0 };
+        const ctx = chartRef.current.getContext('2d');
+        const dist = data.risk_distribution;
 
-            chartInstance.current = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: ['Low Risk (Safe)', 'Medium Risk', 'High Risk', 'Critical Risk'],
-                    datasets: [{
-                        data: [dist.low, dist.medium, dist.high, dist.critical],
-                        backgroundColor: [
-                            '#10B981', // Emerald
-                            '#F59E0B', // Amber
-                            '#EA580C', // Orange
-                            '#F43F5E'  // Crimson Rose
-                        ],
-                        borderRadius: 14,
-                        borderSkipped: false,
-                        barThickness: 38
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#0F172A',
-                            titleFont: { family: 'Plus Jakarta Sans', size: 12, weight: 'bold' },
-                            bodyFont: { family: 'Plus Jakarta Sans', size: 12 },
-                            padding: 12,
-                            cornerRadius: 12,
-                            displayColors: false,
-                            callbacks: {
-                                label: function(ctx) { return ctx.parsed.y + ' Students'; }
-                            }
-                        }
-                    },
-                    scales: {
-                        x: {
-                            grid: { display: false },
-                            ticks: { font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 }, color: '#64748B' }
-                        },
-                        y: {
-                            grid: { color: '#F1F5F9' },
-                            ticks: { font: { family: 'Plus Jakarta Sans', size: 11 }, color: '#94A3B8', stepSize: 20 }
+        chartInstance.current = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Low Risk (Safe)', 'Medium Risk', 'High Risk', 'Critical Risk'],
+                datasets: [{
+                    data: [dist.low, dist.medium, dist.high, dist.critical],
+                    backgroundColor: [
+                        '#10B981', // Emerald
+                        '#F59E0B', // Amber
+                        '#EA580C', // Orange
+                        '#F43F5E'  // Crimson Rose
+                    ],
+                    borderRadius: 14,
+                    borderSkipped: false,
+                    barThickness: 38
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#0F172A',
+                        titleFont: { family: 'Plus Jakarta Sans', size: 12, weight: 'bold' },
+                        bodyFont: { family: 'Plus Jakarta Sans', size: 12 },
+                        padding: 12,
+                        cornerRadius: 12,
+                        displayColors: false,
+                        callbacks: {
+                            label: function(ctx) { return ctx.parsed.y + ' Students'; }
                         }
                     }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 }, color: '#64748B' }
+                    },
+                    y: {
+                        grid: { color: '#F1F5F9' },
+                        ticks: { font: { family: 'Plus Jakarta Sans', size: 11 }, color: '#94A3B8', stepSize: 20 }
+                    }
                 }
-            });
-        } catch (err) {
-            console.warn("Chart.js rendering skipped or failed:", err);
-        }
+            }
+        });
 
         return () => {
             if (chartInstance.current) {
-                try { chartInstance.current.destroy(); } catch (_) {}
+                chartInstance.current.destroy();
             }
         };
     }, [data, activeTab]);
@@ -448,11 +444,11 @@ function AdminDashboardApp() {
                 {/* Header Bar */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <div className="flex items-center gap-2">
-                            <h2 className="text-2xl md:text-3xl font-extrabold text-[#0F172A] tracking-tight">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#0F172A] tracking-tight">
                                 Executive Intelligence Command
                             </h2>
-                            <span className="text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full">
+                            <span className="text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
                                 Fall 2026 Term
                             </span>
                         </div>
@@ -462,7 +458,7 @@ function AdminDashboardApp() {
                     </div>
 
                     {/* Right Controls */}
-                    <div className="flex items-center space-x-3">
+                    <div className="flex flex-wrap items-center gap-2.5">
                         {syncMessage && (
                             <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 px-3 py-1.5 rounded-full animate-fade-in">
                                 {syncMessage}
@@ -874,8 +870,8 @@ function AdminDashboardApp() {
                 {/* TAB 4: EARLY WARNINGS & SYSTEM ALERTS                         */}
                 {/* ============================================================== */}
                 {activeTab === 'alerts' && (
-                    <div className="card-enterprise p-6 space-y-5 animate-fade-in">
-                        <div className="flex items-center justify-between">
+                    <div className="card-enterprise p-4 sm:p-6 space-y-5 animate-fade-in">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
                                 <h3 className="text-lg font-extrabold text-[#0F172A] tracking-tight">
                                     Automated Early Warning Feed
@@ -884,23 +880,23 @@ function AdminDashboardApp() {
                                     Threshold & Anomaly Triggers Dispatched by Neural Pipeline
                                 </p>
                             </div>
-                            <span className="text-xs font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-full">
+                            <span className="text-xs font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-full whitespace-nowrap shrink-0 self-start sm:self-auto">
                                 {data.alerts.length} Total Alerts Active
                             </span>
                         </div>
 
                         <div className="space-y-3">
                             {data.alerts.map((a, i) => (
-                                <div key={i} className="p-4 rounded-2xl bg-white border border-gray-200 shadow-sm flex items-start justify-between gap-4">
-                                    <div className="flex items-start gap-3">
+                                <div key={i} className="p-4 rounded-2xl bg-white border border-gray-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div className="flex items-start gap-3 min-w-0">
                                         <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs shrink-0 mt-0.5 ${a.severity === 'critical' ? 'bg-rose-500 text-white' : 'bg-amber-500 text-white'}`}>
                                             <i className="fa-solid fa-triangle-exclamation"></i>
                                         </div>
-                                        <div>
-                                            <div className="flex items-center gap-2">
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex flex-wrap items-center gap-2">
                                                 <h4 className="text-sm font-bold text-gray-900">{a.student_name}</h4>
                                                 <span className="text-xs font-mono text-gray-400">({a.student_id})</span>
-                                                <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${a.severity === 'critical' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}`}>
+                                                <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded whitespace-nowrap shrink-0 ${a.severity === 'critical' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}`}>
                                                     {a.severity}
                                                 </span>
                                             </div>
